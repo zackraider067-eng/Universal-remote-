@@ -9,6 +9,7 @@ import com.universalir.remote.domain.profile.RemoteProfile
 import com.universalir.remote.domain.profile.RemoteProfileRepository
 import com.universalir.remote.hardware.ir.IRHardwareManager
 import com.universalir.remote.ui.home.HomeScreen
+import com.universalir.remote.ui.editor.RemoteProfileEditorScreen
 import com.universalir.remote.ui.library.ProfileLibraryScreen
 import com.universalir.remote.ui.remote.RemoteScreen
 import com.universalir.remote.ui.setup.DeviceSetupScreen
@@ -17,6 +18,7 @@ private sealed interface Destination {
     data object Home : Destination
     data class Setup(val category: DeviceCategory) : Destination
     data class Library(val category: DeviceCategory, val manufacturer: String) : Destination
+    data class Editor(val category: DeviceCategory, val manufacturer: String) : Destination
     data class Remote(val profile: RemoteProfile) : Destination
 }
 
@@ -34,6 +36,7 @@ fun AppNavigation(
                 if (category != null) Destination.Library(category, current.profile.brand) else Destination.Home
             }
             is Destination.Library -> Destination.Setup(current.category)
+            is Destination.Editor -> Destination.Library(current.category, current.manufacturer)
             is Destination.Setup -> Destination.Home
             Destination.Home -> Destination.Home
         }
@@ -53,7 +56,16 @@ fun AppNavigation(
             selectedManufacturer = current.manufacturer,
             repository = profileRepository,
             onBack = { destination = Destination.Setup(current.category) },
+            onCreateProfile = { destination = Destination.Editor(current.category, current.manufacturer) },
             onProfileSelected = { destination = Destination.Remote(it) }
+        )
+        is Destination.Editor -> RemoteProfileEditorScreen(
+            categoryId = current.category.id,
+            categoryName = current.category.name,
+            manufacturer = current.manufacturer,
+            repository = profileRepository,
+            onBack = { destination = Destination.Library(current.category, current.manufacturer) },
+            onSaved = { destination = Destination.Library(current.category, current.manufacturer) }
         )
         is Destination.Remote -> RemoteScreen(
             profile = current.profile,
