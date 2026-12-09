@@ -31,6 +31,7 @@ data class IrSignal(
 enum class IrProtocol {
     NEC,
     NEC_EXT,
+    RC5,
     SAMSUNG32,
     SONY_SIRC
 }
