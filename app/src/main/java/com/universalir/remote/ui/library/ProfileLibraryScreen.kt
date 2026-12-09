@@ -82,9 +82,11 @@ fun ProfileLibraryScreen(
         profilePendingExport = null
     }
 
-    val profiles = repository.search(category.id, query).filter {
-        selectedManufacturer.equals("Other / Generic", ignoreCase = true) ||
-            it.brand.equals(selectedManufacturer, ignoreCase = true)
+    val profiles = remember(category.id, query, selectedManufacturer, refreshKey) {
+        repository.search(category.id, query).filter {
+            selectedManufacturer.contains("generic", ignoreCase = true) ||
+                it.brand.equals(selectedManufacturer, ignoreCase = true)
+        }
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -123,10 +125,10 @@ fun ProfileLibraryScreen(
             if (profiles.isEmpty()) {
                 Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.padding(18.dp)) {
-                        Text("No saved profile found", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("No matching remote yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "There are no stored code profiles matching this category and manufacturer yet. Import a valid Universal IR profile file to add one. The app will not send guessed codes.",
+                            "No saved remote matches this selection. Add a remote, import a profile, or browse the offline database. Generic mode shows profiles from every manufacturer in this category.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
