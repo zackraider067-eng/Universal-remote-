@@ -59,15 +59,18 @@ def main() -> None:
         raise SystemExit("Could not verify upstream CC0 cutoff commit; refusing to bundle unverified files.") from error
 
     candidates = sorted(path for path in source.rglob("*.ir") if path.is_file() and ".git" not in path.parts)
+    # A single history query replaces one or two Git subprocesses per file.
+    # Any current file touched in cutoff..HEAD has a latest change after the cutoff.
+    changed_paths = set(filter(None, git(
+        source, "log", "--format=", "--name-only", f"{cutoff}..{head}", "--", "*.ir"
+    ).splitlines()))
     eligible: list[Path] = []
     excluded = 0
     for file_path in candidates:
-        relative = file_path.relative_to(source)
-        try:
-            last_change = git(source, "log", "-1", "--format=%H", "--", relative.as_posix())
-            git(source, "merge-base", "--is-ancestor", cutoff, last_change)
+        relative = file_path.relative_to(source).as_posix()
+        if relative in changed_paths:
             eligible.append(file_path)
-        except subprocess.CalledProcessError:
+        else:
             excluded += 1
 
     if not eligible:
