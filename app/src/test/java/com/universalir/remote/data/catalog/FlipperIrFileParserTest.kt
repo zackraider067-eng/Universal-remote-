@@ -244,7 +244,7 @@ duty_cycle: 0.33
         assertTrue(profile.commands.containsKey(RemoteKey.SMART_HUB))
         assertTrue(profile.commands.containsKey(RemoteKey.NEXT_TRACK))
         assertTrue(profile.commands.containsKey(RemoteKey.PREVIOUS_TRACK))
-        assertTrue(profile.commands.containsKey(RemoteKey.CUSTOM_1))
+        assertTrue(profile.commands.containsKey(RemoteKey.LAST_CHANNEL))
         assertFalse(profile.commands.containsKey(RemoteKey.CHANNEL_DOWN))
     }
 
