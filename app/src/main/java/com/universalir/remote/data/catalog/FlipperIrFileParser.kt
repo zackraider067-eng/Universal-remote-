@@ -146,17 +146,18 @@ object FlipperIrFileParser {
             "mute" -> RemoteKey.MUTE
             "volup", "volumeup", "volumeplus" -> RemoteKey.VOLUME_UP
             "voldown", "voldn", "volminus", "volumedown" -> RemoteKey.VOLUME_DOWN
-            "chup", "chnext", "channelup", "next" -> RemoteKey.CHANNEL_UP
-            "chdown", "chdn", "chprev", "channeldown", "previous" -> RemoteKey.CHANNEL_DOWN
+            "chup", "chnext", "channelup", "next", "10channelsup" -> RemoteKey.CHANNEL_UP
+            "chdown", "chdn", "chprev", "channeldown", "previous", "10channelsdn", "10channelsdown" -> RemoteKey.CHANNEL_DOWN
             "last", "recall", "prevchannel" -> RemoteKey.CHANNEL_DOWN
             "up", "arrowup" -> RemoteKey.UP
             "down", "arrowdown" -> RemoteKey.DOWN
             "left", "arrowleft" -> RemoteKey.LEFT
             "right", "arrowright" -> RemoteKey.RIGHT
-            "ok", "enter", "select" -> RemoteKey.OK
+            "ok", "enter", "select", "center" -> RemoteKey.OK
             "back", "return", "exit" -> RemoteKey.BACK
             "menu", "settings" -> RemoteKey.MENU
             "home" -> RemoteKey.HOME
+            "smarthub", "smarttv", "smart" -> RemoteKey.SMART_HUB
             "source", "input", "tvav" -> RemoteKey.SOURCE
             "play" -> RemoteKey.PLAY
             "pause" -> RemoteKey.PAUSE
