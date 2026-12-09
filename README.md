@@ -17,6 +17,19 @@ No device profile is marked as supported until its commands have been tested on 
 ## Build
 Open this repository in Android Studio with Android SDK 36 and JDK 17, then sync Gradle and run the `app` configuration.
 
+## Offline IR catalog
+
+The Android CI build snapshots the `flipperdevices/IRDB` public catalog and bundles its
+`.ir` files into the APK under `assets/ir_catalog`. The app can therefore browse the
+bundled signal files without an internet connection. The upstream repository is MIT-licensed;
+the original license is copied into the APK assets and documented in
+`THIRD_PARTY_NOTICES.md`.
+
+The current parser imports common NEC, NEC extended, Samsung32, Sony SIRC, and raw
+timing records. Unsupported parsed protocols are not silently converted. Long raw
+frames that exceed Android's per-transmission limit are omitted rather than truncated.
+All imported profiles remain unverified until tested on real hardware.
+
 ## Important IR limitations
 - Android's `ConsumerIrManager` sends IR patterns; it does not receive signals.
 - Learning an existing physical remote requires a separate IR receiver accessory.
