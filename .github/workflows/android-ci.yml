@@ -39,6 +39,9 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Bundle offline IR catalog
+        run: bash scripts/import_flipper_irdb.sh
+
       - name: Run unit tests
         run: gradle :app:testDebugUnitTest
 
