@@ -125,7 +125,7 @@ fun RemoteProfileEditorScreen(
                         FilterChip(selected = rawMode, onClick = { rawMode = true }, label = { Text("Raw timings") })
                     }
                     if (!rawMode) {
-                        OutlinedTextField(protocolName, { protocolName = it }, Modifier.fillMaxWidth(), label = { Text("Protocol: NEC / SAMSUNG32 / SONY_SIRC") }, singleLine = true)
+                        OutlinedTextField(protocolName, { protocolName = it }, Modifier.fillMaxWidth(), label = { Text("Protocol: NEC / NEC_EXT / RC5 / SAMSUNG32 / SONY_SIRC") }, singleLine = true)
                         OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(), label = { Text("Address (decimal)") }, singleLine = true)
                         OutlinedTextField(commandCode, { commandCode = it }, Modifier.fillMaxWidth(), label = { Text("Command (decimal)") }, singleLine = true)
                         if (protocolName.trim().equals("SONY_SIRC", true)) {
