@@ -290,6 +290,36 @@ duty_cycle: 0.33
         assertTrue(profile.commands.isEmpty())
     }
 
+
+    @Test
+    fun preservesAlternateSignalsThatShareAStandardButtonMapping() {
+        val source = """
+            name: Power
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9000 4500 560 560 560
+            name: Power Off
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9100 4500 560 560 560
+            name: Power_r
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9200 4500 560 560 560
+        """.trimIndent()
+
+        val profile = FlipperIrFileParser.parse(
+            source, "tv", "Example", "Power variants", "TVs/Example/Power.ir"
+        )
+
+        assertNotNull(profile)
+        assertTrue(profile!!.commands.containsKey(RemoteKey.POWER))
+        assertEquals(listOf("Power Off"), profile.extraCommands.keys.toList())
+    }
+
     @Test
     fun ignoresUnknownProtocolsAndUnmappedLabels() {
         val source = """
