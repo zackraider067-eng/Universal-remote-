@@ -27,9 +27,24 @@ def clean(value: str) -> str:
 
 def describe(relative: Path) -> tuple[str, str, str]:
     parts = relative.parts
-    if parts and parts[0].lower() == "_converted_" and len(parts) >= 4:
-        category, brand = parts[1], parts[2]
-        model_parts = (*parts[3:-1], relative.stem)
+    if parts and parts[0].lower() == "_converted_":
+        source = parts[1].lower() if len(parts) > 1 else ""
+        if source == "csv" and len(parts) >= 6:
+            # CSV imports are grouped by initial, brand, device category, then model.
+            category, brand = parts[-2], parts[-3]
+            model_parts = (*parts[4:-2], relative.stem)
+        elif source == "other" and len(parts) >= 5:
+            # Some converted entries add a device category before the brand.
+            category, brand = parts[-3], parts[-2]
+            model_parts = (*parts[4:-1], relative.stem)
+        elif source == "other" and len(parts) == 4:
+            category, brand = "other", parts[-2]
+            model_parts = (relative.stem,)
+        elif source == "ir_plus" and len(parts) >= 4:
+            category, brand = "other", parts[-2]
+            model_parts = (*parts[3:-1], relative.stem)
+        else:
+            category, brand, model_parts = "other", "Generic", (relative.stem,)
     else:
         category = parts[0] if len(parts) >= 2 else "Miscellaneous"
         brand = parts[1] if len(parts) >= 3 else (
