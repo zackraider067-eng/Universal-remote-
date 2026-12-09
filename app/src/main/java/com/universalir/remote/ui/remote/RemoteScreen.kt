@@ -16,6 +16,13 @@ import com.universalir.remote.domain.profile.RemoteProfile
 import com.universalir.remote.hardware.ir.IRTransmitResult
 import kotlinx.coroutines.launch
 
+private data class RemoteButton(
+    val id: String,
+    val label: String,
+    val key: RemoteKey? = null,
+    val extraLabel: String? = null
+)
+
 private fun RemoteKey.label(): String = when (this) {
     RemoteKey.POWER -> "POWER"
     RemoteKey.MUTE -> "MUTE"
@@ -47,20 +54,28 @@ fun RemoteScreen(
     var testPermission by remember(profile.id, profile.verified) { mutableStateOf(profile.verified) }
     var testCommandSent by remember(profile.id) { mutableStateOf(false) }
     var showTestDialog by remember { mutableStateOf(false) }
-    var pendingTestKey by remember { mutableStateOf<RemoteKey?>(null) }
-    val commands = remember(profile.id, profile.commands) {
-        profile.commands.entries.sortedBy { it.key.ordinal }
+    var pendingTestButton by remember { mutableStateOf<RemoteButton?>(null) }
+    val buttons = remember(profile.id, profile.commands, profile.extraCommands) {
+        profile.commands.entries
+            .sortedBy { it.key.ordinal }
+            .map { RemoteButton(id = "key:${it.key.name}", label = it.key.label(), key = it.key) } +
+            profile.extraCommands.keys.map { label ->
+                RemoteButton(id = "extra:$label", label = label, extraLabel = label)
+            }
     }
 
-    fun sendCommand(key: RemoteKey) {
+    fun sendCommand(button: RemoteButton) {
         if (!irAvailable) {
             scope.launch { snackbarHostState.showSnackbar("This phone has no IR emitter.") }
             return
         }
-        when (val result = controlEngine.send(profile, key)) {
+        val result = button.key?.let { controlEngine.send(profile, it) }
+            ?: button.extraLabel?.let { controlEngine.sendCustom(profile, it) }
+            ?: IRTransmitResult.Failure("This button has no stored IR command.")
+        when (result) {
             IRTransmitResult.Sent -> {
                 if (!profile.verified) testCommandSent = true
-                scope.launch { snackbarHostState.showSnackbar("${key.label()} command transmitted. Check whether the device responded.") }
+                scope.launch { snackbarHostState.showSnackbar("${button.label} command transmitted. Check whether the device responded.") }
             }
             is IRTransmitResult.Failure -> scope.launch {
                 snackbarHostState.showSnackbar(result.reason)
@@ -70,7 +85,7 @@ fun RemoteScreen(
 
     if (showTestDialog) {
         AlertDialog(
-            onDismissRequest = { showTestDialog = false; pendingTestKey = null },
+            onDismissRequest = { showTestDialog = false; pendingTestButton = null },
             title = { Text("Test an unverified code?") },
             text = {
                 Text(
@@ -81,12 +96,12 @@ fun RemoteScreen(
                 Button(onClick = {
                     testPermission = true
                     showTestDialog = false
-                    pendingTestKey?.let { sendCommand(it) }
-                    pendingTestKey = null
+                    pendingTestButton?.let { sendCommand(it) }
+                    pendingTestButton = null
                 }) { Text("Send test command") }
             },
             dismissButton = {
-                TextButton(onClick = { showTestDialog = false; pendingTestKey = null }) {
+                TextButton(onClick = { showTestDialog = false; pendingTestButton = null }) {
                     Text("Cancel")
                 }
             }
@@ -123,7 +138,7 @@ fun RemoteScreen(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            if (commands.isEmpty()) {
+            if (buttons.isEmpty()) {
                 Text("This profile contains no commands.")
             } else {
                 LazyVerticalGrid(
@@ -133,19 +148,19 @@ fun RemoteScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(commands, key = { it.key.name }) { entry ->
+                    items(buttons, key = { it.id }) { button ->
                         OutlinedButton(
                             onClick = {
                                 if (!profile.verified && !testPermission) {
-                                    pendingTestKey = entry.key
+                                    pendingTestButton = button
                                     showTestDialog = true
                                 } else {
-                                    sendCommand(entry.key)
+                                    sendCommand(button)
                                 }
                             },
                             enabled = irAvailable,
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text(entry.key.label()) }
+                        ) { Text(button.label) }
                     }
                 }
             }
