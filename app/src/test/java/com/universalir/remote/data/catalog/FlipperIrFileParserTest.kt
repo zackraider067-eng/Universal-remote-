@@ -22,15 +22,34 @@ class FlipperIrFileParserTest {
             protocol: NECext
             address: 08 E7 00 00
             command: 11 EE 00 00
+            name: vol-
+            type: parsed
+            protocol: NECext
+            address: 08 E7 00 00
+            command: 1D E2 00 00
+            name: ch+
+            type: parsed
+            protocol: NECext
+            address: 08 E7 00 00
+            command: 14 EB 00 00
+            name: ch-
+            type: parsed
+            protocol: NECext
+            address: 08 E7 00 00
+            command: 16 E9 00 00
         """.trimIndent()
 
         val profile = FlipperIrFileParser.parse(source, "tv", "Example", "Model X", "TVs/Example/Model.ir")
         assertNotNull(profile)
-        assertEquals(2, profile!!.commands.size)
+        assertEquals(5, profile!!.commands.size)
         val power = profile.commands[RemoteKey.POWER] as RemoteCommand.Protocol
         assertEquals(IrProtocol.NEC_EXT, power.protocol)
         assertEquals(0xE708, power.address)
         assertEquals(0x43, power.command)
+        assertTrue(profile.commands.containsKey(RemoteKey.VOLUME_UP))
+        assertTrue(profile.commands.containsKey(RemoteKey.VOLUME_DOWN))
+        assertTrue(profile.commands.containsKey(RemoteKey.CHANNEL_UP))
+        assertTrue(profile.commands.containsKey(RemoteKey.CHANNEL_DOWN))
         assertFalse(profile.verified)
     }
 
