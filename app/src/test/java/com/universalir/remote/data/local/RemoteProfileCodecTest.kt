@@ -39,6 +39,29 @@ class RemoteProfileCodecTest {
         assertEquals(profile, RemoteProfileCodec.decode(RemoteProfileCodec.encode(profile)))
     }
 
+
+    @Test fun roundTripsArbitraryNamedCommands() {
+        val original = sample().copy(
+            extraCommands = linkedMapOf(
+                "HDMI 2" to RemoteCommand.Raw(38_000, listOf(9000, 4500, 560, 560)),
+                "Custom|Button" to RemoteCommand.Protocol(IrProtocol.NEC, 0x02, 0x03)
+            )
+        )
+        assertEquals(original, RemoteProfileCodec.decode(RemoteProfileCodec.encode(original)))
+    }
+
+    @Test fun readsLegacyV1Profiles() {
+        val legacy = """
+            UNIVERSAL_IR_PROFILE_V1
+            P|6c6567616379|7476|41|4d|4c6567616379|5573657220737570706c696564|66616c7365|
+            C|POWER|P|NEC|18|52|12
+        """.trimIndent()
+        val decoded = RemoteProfileCodec.decode(legacy)
+        assertEquals("legacy", decoded.id)
+        assertEquals(RemoteCommand.Protocol(IrProtocol.NEC, 18, 52), decoded.commands[RemoteKey.POWER])
+        assertTrue(decoded.extraCommands.isEmpty())
+    }
+
     @Test fun rejectsOversizedProfileFiles() {
         val oversized = "x".repeat(256 * 1024 + 1)
         val result = runCatching { RemoteProfileCodec.decode(oversized) }
