@@ -154,14 +154,15 @@ object FlipperCatalogCategories {
     fun toAppCategory(directory: String): String? = when (directory.lowercase()) {
         "tvs", "monitors" -> "tv"
         "acs" -> "ac"
-        "audio_and_video_receivers", "soundbars", "speakers", "cd_players", "dvd_players",
+        "a_v_receiver", "audio_and_video_receivers", "dvd", "soundbars", "speakers", "cd_players", "dvd_players",
         "blu-ray", "minidisc", "laserdisc", "head_units" -> "audio"
-        "cable_boxes", "converters", "dvb-t", "tv_tuner", "streaming_devices" -> "receiver"
-        "projectors" -> "projector"
-        "fans" -> "fan"
+        "box", "cable_boxes", "converters", "dvb-t", "tv_tuner", "streaming_devices" -> "receiver"
+        "projector", "projectors" -> "projector"
+        "fan", "fans" -> "fan"
         "led_lighting" -> "led"
         "air_purifiers" -> "purifier"
         "heaters", "fireplaces" -> "heater"
+        "camera" -> "other"
         else -> "other"
     }
 }
