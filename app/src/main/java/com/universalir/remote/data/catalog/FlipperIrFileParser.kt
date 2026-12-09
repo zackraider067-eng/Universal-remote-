@@ -52,7 +52,7 @@ object FlipperIrFileParser {
         if (commands.isEmpty()) return null
 
         val safePath = sourcePath.lowercase()
-            .replace(Regex("[^a-z0-9]+"), "_").trim('_').take(72)
+            .replace(Regex("[^a-z0-9]+"), "_").trim('_').take(60) + "_" + sourcePath.hashCode().toString(16)
         return RemoteProfile(
             id = "flipper_$safePath",
             categoryId = categoryId,
@@ -69,7 +69,7 @@ object FlipperIrFileParser {
     private fun parseRaw(block: Map<String, String>): RemoteCommand.Raw? {
         val frequency = block["frequency"]?.toIntOrNull() ?: return null
         val timings = block["data"]?.trim()?.split(Regex("\\s+"))
-            ?.mapNotNull { it.toIntOrNull() } ?: return null
+            ?.map { it.toIntOrNull() ?: return null } ?: return null
         if (frequency !in 20_000..60_000 || timings.isEmpty() ||
             timings.size > MAX_RAW_TIMINGS || timings.any { it <= 0 } ||
             timings.sumOf { it.toLong() } >= 2_000_000L
