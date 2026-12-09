@@ -48,6 +48,8 @@ class RemoteProfileCodecTest {
             )
         )
         assertEquals(original, RemoteProfileCodec.decode(RemoteProfileCodec.encode(original)))
+        val customOnly = original.copy(commands = emptyMap())
+        assertEquals(customOnly, RemoteProfileCodec.decode(RemoteProfileCodec.encode(customOnly)))
     }
 
     @Test fun readsLegacyV1Profiles() {
