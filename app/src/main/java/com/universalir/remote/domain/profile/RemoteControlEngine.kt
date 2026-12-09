@@ -3,6 +3,11 @@ package com.universalir.remote.domain.profile
 import com.universalir.remote.domain.ir.IrProtocol
 import com.universalir.remote.domain.ir.NecEncoder
 import com.universalir.remote.domain.ir.NecExtendedEncoder
+import com.universalir.remote.domain.ir.Nec42Encoder
+import com.universalir.remote.domain.ir.Rc6Encoder
+import com.universalir.remote.domain.ir.KaseikyoEncoder
+import com.universalir.remote.domain.ir.RcaEncoder
+import com.universalir.remote.domain.ir.PioneerEncoder
 import com.universalir.remote.domain.ir.Samsung32Encoder
 import com.universalir.remote.domain.ir.SonySircEncoder
 import com.universalir.remote.domain.ir.RawIrFrame
@@ -12,6 +17,7 @@ import com.universalir.remote.hardware.ir.IRTransmitResult
 
 class RemoteControlEngine(private val hardware: IRHardwareManager) {
     private var rc5ToggleBit = false
+    private var rc6ToggleBit = false
 
     @Synchronized
     fun send(profile: RemoteProfile, key: RemoteKey): IRTransmitResult {
@@ -30,11 +36,21 @@ class RemoteControlEngine(private val hardware: IRHardwareManager) {
                 is RemoteCommand.Protocol -> when (command.protocol) {
                     IrProtocol.NEC -> NecEncoder().encode(command.address, command.command)
                     IrProtocol.NEC_EXT -> NecExtendedEncoder().encode(command.address, command.command)
+                    IrProtocol.NEC42 -> Nec42Encoder().encode(command.address, command.command)
+                    IrProtocol.NEC42_EXT -> Nec42Encoder(extended = true).encode(command.address, command.command)
                     IrProtocol.RC5 -> {
                         val currentToggle = rc5ToggleBit
                         rc5ToggleBit = !rc5ToggleBit
                         Rc5Encoder(currentToggle).encode(command.address, command.command)
                     }
+                    IrProtocol.RC6 -> {
+                        val currentToggle = rc6ToggleBit
+                        rc6ToggleBit = !rc6ToggleBit
+                        Rc6Encoder(currentToggle).encode(command.address, command.command)
+                    }
+                    IrProtocol.KASEIKYO -> KaseikyoEncoder().encode(command.address, command.command)
+                    IrProtocol.RCA -> RcaEncoder().encode(command.address, command.command)
+                    IrProtocol.PIONEER -> PioneerEncoder().encode(command.address, command.command)
                     IrProtocol.SAMSUNG32 -> Samsung32Encoder().encode(command.address, command.command)
                     IrProtocol.SONY_SIRC -> SonySircEncoder(command.sonyBitCount).encode(
                         command.address, command.command
