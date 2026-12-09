@@ -13,13 +13,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.universalir.remote.domain.model.DeviceCategories
 import com.universalir.remote.domain.model.DeviceCategory
-@Composable fun HomeScreen(irAvailable:Boolean,onCategorySelected:(DeviceCategory)->Unit){
+@Composable fun HomeScreen(irAvailable:Boolean,onCategorySelected:(DeviceCategory)->Unit,onSettingsClick:()->Unit){
  Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
   Column(Modifier.fillMaxSize().padding(horizontal=20.dp)){
    Spacer(Modifier.height(24.dp))
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
     Column{Text("UNIVERSAL",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold);Text("IR Remote",style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold)}
-    Icon(Icons.Default.Settings,contentDescription="Settings")
+    IconButton(onClick=onSettingsClick){Icon(Icons.Default.Settings,contentDescription="Settings")}
    }
    Spacer(Modifier.height(18.dp))
    Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
