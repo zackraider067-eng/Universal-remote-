@@ -30,8 +30,8 @@ class IrTransmitter(context: Context) {
                 is IrCommand.Nec -> encodeNec(command)
                 is IrCommand.Samsung32 -> encodeSamsung32(command)
                 is IrCommand.Raw -> {
-                    if (command.timingsMicros.isEmpty() || command.timingsMicros.size % 2 != 0)
-                        return IrSendResult(false, "Raw frame must contain an even number of timings")
+                    if (command.timingsMicros.isEmpty())
+                        return IrSendResult(false, "Raw frame cannot be empty")
                     if (command.timingsMicros.any { it <= 0 })
                         return IrSendResult(false, "Raw timings must be positive")
                     command.carrierHz to command.timingsMicros
