@@ -8,9 +8,7 @@ DEST="$ROOT/app/src/main/assets/ir_catalog"
 rm -rf "$WORK" "$DEST"
 mkdir -p "$DEST"
 
-git clone --depth 1 --filter=blob:none --sparse --branch dev \
-  https://github.com/flipperdevices/IRDB.git "$WORK"
-git -C "$WORK" sparse-checkout set database/categories
+git clone --depth 1 --branch main https://github.com/Lucaslhm/Flipper-IRDB.git "$WORK"
 
 python3 - "$WORK" "$DEST" <<'PY'
 from pathlib import Path
@@ -19,23 +17,28 @@ import sys
 
 source = Path(sys.argv[1])
 destination = Path(sys.argv[2])
-catalog = source / "database" / "categories"
 index = destination / "catalog.tsv"
 archive_path = destination / "catalog.zip"
 count = 0
 total_bytes = 0
+categories = set()
 
 with index.open("w", encoding="utf-8", newline="\n") as output, \
-     ZipFile(archive_path, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
+     ZipFile(archive_path, "w", compression=ZIP_DEFLATED, compresslevel=6) as archive:
     output.write("path\tcategory\tbrand\tmodel\n")
-    for item in sorted(catalog.rglob("*.ir")):
+    for item in sorted(source.rglob("*.ir")):
+        if ".git" in item.parts:
+            continue
         relative = item.relative_to(source).as_posix()
         parts = relative.split("/")
-        if len(parts) != 6:
+        if len(parts) < 2:
             continue
-        category, brand, model = parts[2], parts[3], parts[4]
+        category = parts[0]
+        brand = parts[1] if len(parts) > 2 else "Generic"
+        model = item.stem
         archive.write(item, arcname=relative)
         output.write(f"{relative}\t{category}\t{brand}\t{model}\n")
+        categories.add(category)
         count += 1
         total_bytes += item.stat().st_size
 
@@ -46,12 +49,12 @@ if license_file.exists():
     )
 
 (destination / "SOURCE.txt").write_text(
-    "Bundled offline IR signals from flipperdevices/IRDB, branch dev.\n"
-    "Upstream license: MIT. See UPSTREAM_LICENSE.txt.\n"
+    "Bundled offline IR signals from Lucaslhm/Flipper-IRDB, branch main.\n"
+    "Upstream license: CC0-1.0. See UPSTREAM_LICENSE.txt.\n"
     "The upstream dataset changes over time; this catalog is a build-time snapshot.\n",
     encoding="utf-8"
 )
-print(f"Bundled {count} IR files ({total_bytes} source bytes) into {archive_path}")
+print(f"Bundled {count} IR files across {len(categories)} categories ({total_bytes} source bytes) into {archive_path}")
 if count == 0:
     raise SystemExit("No .ir files were found; refusing to build an empty catalog.")
 PY
