@@ -2,6 +2,7 @@ package com.universalir.remote.domain.profile
 
 import com.universalir.remote.domain.ir.IrProtocol
 import com.universalir.remote.domain.ir.NecEncoder
+import com.universalir.remote.domain.ir.NecExtendedEncoder
 import com.universalir.remote.domain.ir.Samsung32Encoder
 import com.universalir.remote.domain.ir.SonySircEncoder
 import com.universalir.remote.domain.ir.RawIrFrame
@@ -24,6 +25,7 @@ class RemoteControlEngine(private val hardware: IRHardwareManager) {
                 ).toSignal()
                 is RemoteCommand.Protocol -> when (command.protocol) {
                     IrProtocol.NEC -> NecEncoder().encode(command.address, command.command)
+                    IrProtocol.NEC_EXT -> NecExtendedEncoder().encode(command.address, command.command)
                     IrProtocol.SAMSUNG32 -> Samsung32Encoder().encode(command.address, command.command)
                     IrProtocol.SONY_SIRC -> SonySircEncoder(command.sonyBitCount).encode(
                         command.address, command.command
