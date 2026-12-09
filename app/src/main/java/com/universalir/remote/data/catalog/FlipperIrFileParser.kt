@@ -11,7 +11,7 @@ import com.universalir.remote.domain.ir.IrProtocol
  * transmit limit are deliberately skipped rather than silently altered.
  */
 object FlipperIrFileParser {
-    private const val MAX_RAW_TIMINGS = 4_096
+    private const val MAX_RAW_TIMINGS = 1_024
 
     fun parse(
         content: String,
@@ -60,7 +60,7 @@ object FlipperIrFileParser {
             modelOrFamily = model,
             displayName = "$brand $model",
             commands = commands,
-            source = "FlipperDevices/IRDB (MIT) · $sourcePath",
+            source = "Flipper-IRDB (CC0-1.0) · $sourcePath",
             verified = false,
             notes = "Community database candidate. Not tested on the target device. Unsupported commands may be omitted."
         )
@@ -68,11 +68,13 @@ object FlipperIrFileParser {
 
     private fun parseRaw(block: Map<String, String>): RemoteCommand.Raw? {
         val frequency = block["frequency"]?.toIntOrNull() ?: return null
+        val dutyCycle = block["duty_cycle"]?.toDoubleOrNull() ?: return null
         val timings = block["data"]?.trim()?.split(Regex("\\s+"))
             ?.map { it.toIntOrNull() ?: return null } ?: return null
-        if (frequency !in 20_000..60_000 || timings.isEmpty() ||
-            timings.size > MAX_RAW_TIMINGS || timings.any { it <= 0 } ||
-            timings.sumOf { it.toLong() } >= 2_000_000L
+        if (frequency !in 20_000..60_000 ||
+            !dutyCycle.isFinite() || dutyCycle <= 0.0 || dutyCycle > 1.0 ||
+            timings.isEmpty() || timings.size > MAX_RAW_TIMINGS ||
+            timings.any { it <= 0 } || timings.sumOf { it.toLong() } >= 2_000_000L
         ) return null
         return RemoteCommand.Raw(frequency, timings)
     }
@@ -84,7 +86,7 @@ object FlipperIrFileParser {
             "NECEXT" -> IrProtocol.NEC_EXT
             "NEC42" -> IrProtocol.NEC42
             "NEC42EXT" -> IrProtocol.NEC42_EXT
-            "RC5", "RC5X" -> IrProtocol.RC5
+            "RC5" -> IrProtocol.RC5
             "RC6" -> IrProtocol.RC6
             "SAMSUNG32" -> IrProtocol.SAMSUNG32
             "SIRC", "SIRC15", "SIRC20", "SONY12", "SONY15", "SONY20" -> IrProtocol.SONY_SIRC
@@ -123,7 +125,7 @@ object FlipperIrFileParser {
 
     private fun parseHexBytes(value: String): List<Int>? {
         val parts = value.trim().split(Regex("\\s+"))
-        if (parts.isEmpty()) return null
+        if (parts.size != 4) return null
         return parts.map { it.toIntOrNull(16)?.takeIf { byte -> byte in 0..255 } ?: return null }
     }
 
