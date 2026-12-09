@@ -180,7 +180,12 @@ object FlipperIrFileParser {
             "tempdown", "temperaturedown" -> RemoteKey.TEMP_DOWN
             "mode" -> RemoteKey.MODE
             "cool", "modecool" -> RemoteKey.COOL
+            "coolhi", "coolhigh" -> RemoteKey.COOL_HIGH
+            "coollo", "coollow" -> RemoteKey.COOL_LOW
             "heat", "modeheat" -> RemoteKey.HEAT
+            "heathi", "heathigh" -> RemoteKey.HEAT_HIGH
+            "heatlo", "heatlow" -> RemoteKey.HEAT_LOW
+            "dh", "dehumidify", "dehumidification" -> RemoteKey.DRY
             "auto", "modeauto" -> RemoteKey.AUTO
             "dry", "modedry" -> RemoteKey.DRY
             "fanonly" -> RemoteKey.FAN_ONLY
