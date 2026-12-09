@@ -24,6 +24,7 @@ fun ProfileLibraryScreen(
     repository: RemoteProfileRepository,
     onBack: () -> Unit,
     onCreateProfile: () -> Unit,
+    onBrowseCatalog: () -> Unit,
     onProfileSelected: (RemoteProfile) -> Unit
 ) {
     val context = LocalContext.current
@@ -96,6 +97,9 @@ fun ProfileLibraryScreen(
                 OutlinedButton(onClick = { importLauncher.launch(arrayOf("text/*", "application/octet-stream")) }) {
                     Text("Import profile")
                 }
+            }
+            OutlinedButton(onClick = onBrowseCatalog, modifier = Modifier.fillMaxWidth()) {
+                Text("Browse offline IR database")
             }
             statusMessage?.let { message ->
                 Spacer(Modifier.height(8.dp))
