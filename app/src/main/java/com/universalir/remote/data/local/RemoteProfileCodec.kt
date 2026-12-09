@@ -31,7 +31,7 @@ object RemoteProfileCodec {
         profile.commands.toSortedMap(compareBy { it.name }).forEach { (key, command) ->
             appendCommandRecord("C|${key.name}|", command)
         }
-        profile.extraCommands.toSortedMap(String.CASE_INSENSITIVE_ORDER).forEach { (label, command) ->
+        profile.extraCommands.entries.sortedBy { it.key.lowercase() }.forEach { (label, command) ->
             appendCommandRecord("X|${label.toHex()}|", command)
         }
     }.trimEnd()
