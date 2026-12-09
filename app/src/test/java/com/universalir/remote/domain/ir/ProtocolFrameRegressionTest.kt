@@ -21,6 +21,28 @@ class ProtocolFrameRegressionTest {
     }
 
     @Test
+    fun nec42StandardEncodesFortyTwoBitsIncludingComplementFields() {
+        val signal = Nec42Encoder().encode(address = 0x123, command = 0x5A)
+
+        assertEquals(38_000, signal.carrierFrequencyHz)
+        assertEquals(87, signal.timingsMicros.size)
+        assertEquals(9_000, signal.timingsMicros[0])
+        assertEquals(4_500, signal.timingsMicros[1])
+        assertEquals(560, signal.timingsMicros.last())
+    }
+
+    @Test
+    fun nec42ExtendedEncodesTwentySixBitAddressAndSixteenBitCommand() {
+        val signal = Nec42Encoder(extended = true).encode(address = 0x123456, command = 0xABCD)
+
+        assertEquals(38_000, signal.carrierFrequencyHz)
+        assertEquals(87, signal.timingsMicros.size)
+        assertEquals(9_000, signal.timingsMicros[0])
+        assertEquals(4_500, signal.timingsMicros[1])
+        assertEquals(560, signal.timingsMicros.last())
+    }
+
+    @Test
     fun sonySircSupportsAllThreeStandardFrameLengths() {
         val sirc12 = SonySircEncoder(bitCount = 12, repeatCount = 1).encode(1, 0x15)
         val sirc15 = SonySircEncoder(bitCount = 15, repeatCount = 1).encode(1, 0x15)
