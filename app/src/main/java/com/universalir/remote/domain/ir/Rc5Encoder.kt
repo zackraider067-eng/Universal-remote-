@@ -17,9 +17,10 @@ class Rc5Encoder(private val toggleBit: Boolean = false) : IrProtocolEncoder {
         if (fieldBit == 1) data = data or (1 shl 12)
         if (toggleBit) data = data or (1 shl 11)
 
-        // RC5 has a dedicated start bit followed by 13 MSB-first data bits.
-        val levels = mutableListOf<Boolean>()
-        levels += true // the start bit begins with idle space; transmit its trailing mark
+        // RC5 start bit is logical 1 (space then mark), followed by
+        // 13 MSB-first data bits. ConsumerIrManager requires the first
+        // duration to be a mark, so use a 1us leading mark placeholder.
+        val levels = mutableListOf(false, true)
         for (bit in 12 downTo 0) {
             if (((data shr bit) and 1) == 1) {
                 levels += listOf(false, true) // logical 1: space then mark
@@ -29,6 +30,7 @@ class Rc5Encoder(private val toggleBit: Boolean = false) : IrProtocolEncoder {
         }
 
         val timings = mutableListOf<Int>()
+        if (!levels.first()) timings += 1
         var previous = levels.first()
         var duration = UNIT_MICROS
         for (level in levels.drop(1)) {
