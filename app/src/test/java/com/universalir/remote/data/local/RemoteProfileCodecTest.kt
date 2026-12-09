@@ -33,7 +33,7 @@ class RemoteProfileCodecTest {
     @Test fun roundTripsExtendedNecCommands() {
         val profile = sample().copy(
             commands = mapOf(
-                RemoteKey.POWER to RemoteCommand.Protocol(IrProtocol.NEC_EXT, 0xE708, 0x43)
+                RemoteKey.POWER to RemoteCommand.Protocol(IrProtocol.NEC_EXT, 0xE708, 0xBC43)
             )
         )
         assertEquals(profile, RemoteProfileCodec.decode(RemoteProfileCodec.encode(profile)))
