@@ -20,6 +20,10 @@ object RemoteProfileValidator {
                         if (command.address !in 0..255) errors += "$key: address must fit in 8 bits."
                         if (command.command !in 0..255) errors += "$key: command must fit in 8 bits."
                     }
+                    IrProtocol.NEC_EXT -> {
+                        if (command.address !in 0..65535) errors += "$key: extended NEC address must fit in 16 bits."
+                        if (command.command !in 0..255) errors += "$key: command must fit in 8 bits."
+                    }
                     IrProtocol.SONY_SIRC -> {
                         val bits = command.sonyBitCount - 7
                         if (command.sonyBitCount !in listOf(12, 15, 20)) {
