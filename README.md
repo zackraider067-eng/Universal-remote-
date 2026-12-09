@@ -11,11 +11,11 @@ An offline-first native Android application for controlling infrared (IR) device
 
 ## Offline IR catalog
 
-The Android CI build snapshots the public `Lucaslhm/Flipper-IRDB` database (CC0 1.0) and bundles approximately 9,000 community-contributed `.ir` files into a compressed archive inside the APK. The app searches the index offline and extracts a selected profile locally.
+A manually triggered GitHub Actions workflow downloads the public `Lucaslhm/Flipper-IRDB` database (CC0 1.0), creates a compressed `.ir` archive and searchable TSV index, then bundles both into the debug APK. The installed app searches the index offline and extracts a selected profile locally. The catalog is refreshed whenever that workflow is run; it is not committed as a large binary asset.
 
 The catalog covers TVs, air conditioners, receivers, audio/video equipment, fans, heaters, projectors, lighting, and many additional device categories. Coverage depends on the upstream community database; it is not a guarantee that every model or every unknown remote exists.
 
-Supported parsed protocol families currently include NEC, NEC extended, NEC42, NEC42 extended, RC5/RC5X, RC6, Samsung32, Sony SIRC (12/15/20-bit), Kaseikyo, RCA, and Pioneer, plus supported raw timing records. Unknown parsed protocols are skipped rather than translated into a different protocol. Raw frames outside Android's supported carrier-frequency or per-transmission duration range are omitted rather than altered.
+Supported parsed protocol families currently include NEC, NEC extended, NEC42, NEC42 extended, RC5, RC6, Samsung32, Sony SIRC (12/15/20-bit), Kaseikyo, RCA, and Pioneer, plus supported raw timing records. Unknown parsed protocols are skipped rather than translated into a different protocol. Raw frames outside Android's supported carrier-frequency or per-transmission duration range are omitted rather than altered.
 
 All imported profiles remain unverified until the user tests them on the target device. See `THIRD_PARTY_NOTICES.md` and the license bundled in the APK assets.
 
