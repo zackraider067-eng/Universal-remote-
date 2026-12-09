@@ -82,6 +82,7 @@ object FlipperIrFileParser {
         val protocol = when (protocolName) {
             "NEC" -> IrProtocol.NEC
             "NECEXT" -> IrProtocol.NEC_EXT
+            "RC5" -> IrProtocol.RC5
             "SAMSUNG32" -> IrProtocol.SAMSUNG32
             "SIRC", "SONY12" -> IrProtocol.SONY_SIRC
             else -> return null
@@ -106,15 +107,16 @@ object FlipperIrFileParser {
     }
 
     private fun mapKey(label: String): RemoteKey? {
+        val cleaned = label.trim().lowercase().removeSuffix("_r")
         // Preserve +/- before punctuation is stripped: Flipper uses labels such as vol+ and ch-.
-        when (label.trim().lowercase()) {
+        when (cleaned) {
             "vol+", "volume+" -> return RemoteKey.VOLUME_UP
             "vol-", "volume-" -> return RemoteKey.VOLUME_DOWN
             "ch+", "channel+" -> return RemoteKey.CHANNEL_UP
             "ch-", "channel-" -> return RemoteKey.CHANNEL_DOWN
             "tv_av", "tv/av", "tv-av" -> return RemoteKey.SOURCE
         }
-        val normalized = label.lowercase().replace(Regex("[^a-z0-9]"), "")
+        val normalized = cleaned.replace(Regex("[^a-z0-9]"), "")
         return when (normalized) {
             "power", "poweron", "off", "on" -> RemoteKey.POWER
             "mute" -> RemoteKey.MUTE
@@ -135,8 +137,8 @@ object FlipperIrFileParser {
             "play" -> RemoteKey.PLAY
             "pause" -> RemoteKey.PAUSE
             "stop" -> RemoteKey.STOP
-            "rewind", "reverse" -> RemoteKey.REWIND
-            "fastforward", "forward" -> RemoteKey.FAST_FORWARD
+            "rewind", "reverse", "rew" -> RemoteKey.REWIND
+            "fastforward", "forward", "ff" -> RemoteKey.FAST_FORWARD
             "0" -> RemoteKey.DIGIT_0
             "1" -> RemoteKey.DIGIT_1
             "2" -> RemoteKey.DIGIT_2
@@ -153,9 +155,9 @@ object FlipperIrFileParser {
             "fanspeed", "fan" -> RemoteKey.FAN_SPEED
             "swing" -> RemoteKey.SWING
             "timer", "sleep" -> RemoteKey.TIMER
-            "pip", "pictureinpicture" -> RemoteKey.CUSTOM_1
-            "system", "scanning", "scan" -> RemoteKey.CUSTOM_2
-            "jump", "ninepictures", "9pictures" -> RemoteKey.CUSTOM_3
+            "pip", "pictureinpicture", "record" -> RemoteKey.CUSTOM_1
+            "system", "scanning", "scan", "subtitle" -> RemoteKey.CUSTOM_2
+            "jump", "ninepictures", "9pictures", "texton", "textoff", "texthold" -> RemoteKey.CUSTOM_3
             else -> null
         }
     }
