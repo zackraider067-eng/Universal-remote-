@@ -1,6 +1,6 @@
 package com.universalir.remote.domain.ir
 
-/** Pioneer 33-bit frame, sent twice with the protocol's 26 ms inter-frame silence. */
+/** Pioneer 32-bit frame, sent twice with the protocol's 26 ms inter-frame silence. */
 class PioneerEncoder : IrProtocolEncoder {
     override val protocol = IrProtocol.PIONEER
 
@@ -12,7 +12,6 @@ class PioneerEncoder : IrProtocolEncoder {
         appendBits(bits, address.inv() and 0xFF, 8)
         appendBits(bits, command, 8)
         appendBits(bits, command.inv() and 0xFF, 8)
-        bits += 0
 
         val frame = mutableListOf(8_500, 4_225)
         bits.forEach { bit ->
