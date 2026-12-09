@@ -138,8 +138,11 @@ object FlipperIrFileParser {
             "tv_av", "tv/av", "tv-av" -> return RemoteKey.SOURCE
         }
         val normalized = cleaned.replace(Regex("[^a-z0-9]"), "")
+        Regex("temp(1[6-9]|2[0-9]|30)").matchEntire(normalized)?.let { match ->
+            return RemoteKey.valueOf("TEMP_${match.groupValues[1]}")
+        }
         return when (normalized) {
-            "power", "poweron", "off", "on" -> RemoteKey.POWER
+            "power", "poweron", "poweroff", "off", "on" -> RemoteKey.POWER
             "mute" -> RemoteKey.MUTE
             "volup", "volumeup", "volumeplus" -> RemoteKey.VOLUME_UP
             "voldown", "voldn", "volminus", "volumedown" -> RemoteKey.VOLUME_DOWN
@@ -173,9 +176,22 @@ object FlipperIrFileParser {
             "tempup", "temperatureup" -> RemoteKey.TEMP_UP
             "tempdown", "temperaturedown" -> RemoteKey.TEMP_DOWN
             "mode" -> RemoteKey.MODE
-            "fanspeed", "fan" -> RemoteKey.FAN_SPEED
-            "swing" -> RemoteKey.SWING
+            "cool", "modecool" -> RemoteKey.COOL
+            "heat", "modeheat" -> RemoteKey.HEAT
+            "auto", "modeauto" -> RemoteKey.AUTO
+            "dry", "modedry" -> RemoteKey.DRY
+            "fanonly" -> RemoteKey.FAN_ONLY
+            "fanspeed", "fan", "windspeed", "speed" -> RemoteKey.FAN_SPEED
+            "low", "fanlow" -> RemoteKey.FAN_LOW
+            "medium", "fanmedium" -> RemoteKey.FAN_MEDIUM
+            "high", "fanhigh" -> RemoteKey.FAN_HIGH
+            "swing", "shakewind" -> RemoteKey.SWING
             "timer", "sleep" -> RemoteKey.TIMER
+            "eco", "energy" -> RemoteKey.ECO
+            "turbo", "boost" -> RemoteKey.TURBO
+            "light", "lamp" -> RemoteKey.LIGHT
+            "anion", "ionizer", "health" -> RemoteKey.IONIZER
+            "display", "screen" -> RemoteKey.DISPLAY
             "pip", "pictureinpicture", "record" -> RemoteKey.CUSTOM_1
             "system", "scanning", "scan", "subtitle" -> RemoteKey.CUSTOM_2
             "jump", "ninepictures", "9pictures", "texton", "textoff", "texthold" -> RemoteKey.CUSTOM_3
