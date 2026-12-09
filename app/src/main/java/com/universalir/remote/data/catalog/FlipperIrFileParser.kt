@@ -166,6 +166,8 @@ object FlipperIrFileParser {
             "stop" -> RemoteKey.STOP
             "rewind", "reverse", "rew" -> RemoteKey.REWIND
             "fastforward", "forward", "ff" -> RemoteKey.FAST_FORWARD
+            "next", "nexttrack", "skipnext" -> RemoteKey.NEXT_TRACK
+            "prev", "previous", "prevtrack", "previoustrack", "skipprevious" -> RemoteKey.PREVIOUS_TRACK
             "0" -> RemoteKey.DIGIT_0
             "1" -> RemoteKey.DIGIT_1
             "2" -> RemoteKey.DIGIT_2
@@ -200,8 +202,22 @@ object FlipperIrFileParser {
             "light", "lamp" -> RemoteKey.LIGHT
             "anion", "ionizer", "health" -> RemoteKey.IONIZER
             "display", "screen" -> RemoteKey.DISPLAY
-            "pip", "pictureinpicture", "record" -> RemoteKey.CUSTOM_1
-            "system", "scanning", "scan", "subtitle" -> RemoteKey.CUSTOM_2
+            "guide", "epg" -> RemoteKey.GUIDE
+            "info", "information" -> RemoteKey.INFO
+            "subtitle", "subtitles", "caption", "captions" -> RemoteKey.SUBTITLE
+            "audiodescription", "descriptionaudio" -> RemoteKey.AUDIO_DESCRIPTION
+            "record", "rec" -> RemoteKey.RECORD
+            "eject" -> RemoteKey.EJECT
+            "openc", "openclose", "ejectopen" -> RemoteKey.OPEN_CLOSE
+            "setup", "install" -> RemoteKey.SETUP
+            "search", "find" -> RemoteKey.SEARCH
+            "angle" -> RemoteKey.ANGLE
+            "favorites", "favourites" -> RemoteKey.FAVORITES
+            "channellist", "list" -> RemoteKey.CHANNEL_LIST
+            "picturemode", "pictmode" -> RemoteKey.PICTURE_MODE
+            "soundmode", "audiomode" -> RemoteKey.SOUND_MODE
+            "pip", "pictureinpicture" -> RemoteKey.CUSTOM_1
+            "system", "scanning", "scan" -> RemoteKey.CUSTOM_2
             "jump", "ninepictures", "9pictures", "texton", "textoff", "texthold" -> RemoteKey.CUSTOM_3
             else -> null
         }
