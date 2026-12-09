@@ -97,8 +97,8 @@ object FlipperIrFileParser {
         val commandBytes = parseHexBytes(block["command"] ?: return null) ?: return null
         val addressBytesNeeded = when (protocol) {
             IrProtocol.NEC_EXT -> 2
-            IrProtocol.NEC42, IrProtocol.KASEIKYO -> 4.takeIf { protocol == IrProtocol.KASEIKYO } ?: 2
-            IrProtocol.NEC42_EXT -> 4
+            IrProtocol.NEC42 -> 2
+            IrProtocol.KASEIKYO, IrProtocol.NEC42_EXT -> 4
             IrProtocol.SONY_SIRC -> when (protocolName) {
                 "SIRC20", "SONY20" -> 2
                 "SIRC15", "SONY15" -> 1
@@ -191,7 +191,7 @@ object FlipperCatalogCategories {
         "tvs", "monitors", "universal_tv_remotes", "touchscreen_displays" -> "tv"
         "box", "cable_boxes", "converters", "dvb-t", "tv_tuner", "streaming_devices",
         "supersonic" -> "receiver"
-        "audio_and_video_receivers", "soundbars", "soundbars", "speakers", "cd_players",
+        "audio_and_video_receivers", "soundbars", "speakers", "cd_players",
         "dvd_players", "blu-ray", "minidisc", "laserdisc", "head_units", "car_multimedia",
         "multimedia", "vcr" -> "audio"
         "projectors" -> "projector"
