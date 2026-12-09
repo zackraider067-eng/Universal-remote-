@@ -219,6 +219,21 @@ duty_cycle: 0.33
             frequency: 38000
 duty_cycle: 0.33
             data: 9000 4500 560 560 560
+            name: Next
+            type: raw
+            frequency: 38000
+duty_cycle: 0.33
+            data: 9000 4500 560 560 560
+            name: Prev
+            type: raw
+            frequency: 38000
+duty_cycle: 0.33
+            data: 9000 4500 560 560 560
+            name: Last
+            type: raw
+            frequency: 38000
+duty_cycle: 0.33
+            data: 9000 4500 560 560 560
         """.trimIndent()
         val profile = FlipperIrFileParser.parse(source, "receiver", "Manhattan", "Receiver", "DVB-T/Manhattan/Remote.ir")
         assertNotNull(profile)
@@ -227,6 +242,10 @@ duty_cycle: 0.33
         assertTrue(profile.commands.containsKey(RemoteKey.AUDIO_DESCRIPTION))
         assertTrue(profile.commands.containsKey(RemoteKey.SUBTITLE))
         assertTrue(profile.commands.containsKey(RemoteKey.SMART_HUB))
+        assertTrue(profile.commands.containsKey(RemoteKey.NEXT_TRACK))
+        assertTrue(profile.commands.containsKey(RemoteKey.PREVIOUS_TRACK))
+        assertTrue(profile.commands.containsKey(RemoteKey.CUSTOM_1))
+        assertFalse(profile.commands.containsKey(RemoteKey.CHANNEL_DOWN))
     }
 
     @Test
