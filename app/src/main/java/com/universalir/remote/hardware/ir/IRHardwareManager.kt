@@ -2,6 +2,7 @@ package com.universalir.remote.hardware.ir
 
 import android.content.Context
 import android.hardware.ConsumerIrManager
+import com.universalir.remote.domain.ir.IrSignal
 
 /**
  * Android hardware boundary for consumer infrared transmission.
@@ -19,6 +20,9 @@ class IRHardwareManager(context: Context) {
         return ranges.map { CarrierFrequencyRange(it.minFrequency, it.maxFrequency) }
     }
 
+    fun transmit(signal: IrSignal): IRTransmitResult =
+        transmit(signal.carrierFrequencyHz, signal.timingsMicros)
+
     fun transmit(frequencyHz: Int, patternMicros: IntArray): IRTransmitResult {
         val manager = consumerIrManager
             ?: return IRTransmitResult.Failure("IR service is unavailable on this device.")
@@ -31,6 +35,14 @@ class IRHardwareManager(context: Context) {
         }
         if (patternMicros.isEmpty() || patternMicros.any { it <= 0 }) {
             return IRTransmitResult.Failure("IR pattern must contain positive timing values.")
+        }
+        if (patternMicros.sumOf { it.toLong() } >= 2_000_000L) {
+            return IRTransmitResult.Failure("Android limits each IR transmission to less than 2 seconds.")
+        }
+
+        val supportedRanges = supportedCarrierFrequencies()
+        if (supportedRanges.isNotEmpty() && supportedRanges.none { frequencyHz in it.minimumHz..it.maximumHz }) {
+            return IRTransmitResult.Failure("The requested carrier frequency is outside this emitter's supported ranges.")
         }
 
         return try {
