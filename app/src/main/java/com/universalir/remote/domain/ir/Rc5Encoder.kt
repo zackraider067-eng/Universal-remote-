@@ -19,7 +19,7 @@ class Rc5Encoder(private val toggleBit: Boolean = false) : IrProtocolEncoder {
 
         // RC5 has a dedicated start bit followed by 13 MSB-first data bits.
         val levels = mutableListOf<Boolean>()
-        levels += listOf(true, false, true) // mark, space, mark start sequence
+        levels += true // the start bit begins with idle space; transmit its trailing mark
         for (bit in 12 downTo 0) {
             if (((data shr bit) and 1) == 1) {
                 levels += listOf(false, true) // logical 1: space then mark
