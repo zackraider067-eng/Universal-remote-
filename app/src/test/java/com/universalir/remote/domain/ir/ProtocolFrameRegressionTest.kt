@@ -55,6 +55,22 @@ class ProtocolFrameRegressionTest {
     }
 
     @Test
+    fun pioneerUsesThirtyTwoPayloadBitsAndRepeatsTheFrame() {
+        val signal = PioneerEncoder().encode(address = 0xA5, command = 0x38)
+
+        assertEquals(40_000, signal.carrierFrequencyHz)
+        // Each 32-bit frame: 2 header timings + 64 data timings + trailing mark.
+        assertEquals(67 * 2 + 1, signal.timingsMicros.size)
+        assertEquals(8_500, signal.timingsMicros[0])
+        assertEquals(4_225, signal.timingsMicros[1])
+        assertEquals(500, signal.timingsMicros[66])
+        assertEquals(26_000, signal.timingsMicros[67])
+        assertEquals(8_500, signal.timingsMicros[68])
+        assertEquals(4_225, signal.timingsMicros[69])
+        assertEquals(500, signal.timingsMicros.last())
+    }
+
+    @Test
     fun samsungAndNecUseDifferentHeaderTimings() {
         val samsung = Samsung32Encoder().encode(0x07, 0x02)
         val nec = NecEncoder().encode(0x07, 0x02)
