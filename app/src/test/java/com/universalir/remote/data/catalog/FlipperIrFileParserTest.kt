@@ -59,10 +59,12 @@ class FlipperIrFileParserTest {
             name: power
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 9000 4500 560 560 560
             name: vol+
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 1000000 1000000
         """.trimIndent()
         val profile = FlipperIrFileParser.parse(source, "tv", "Example", "Raw", "TVs/Example/Raw.ir")
@@ -130,14 +132,17 @@ class FlipperIrFileParserTest {
             name: Temp_17
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 9000 4500 560 560 560
             name: Mode_Cool
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 9000 4500 560 560 560
             name: Fan_High
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 9000 4500 560 560 560
         """.trimIndent()
         val profile = FlipperIrFileParser.parse(source, "ac", "Beko", "AC", "ACs/Beko/Beko.ir")
@@ -153,22 +158,27 @@ class FlipperIrFileParserTest {
             name: Guide
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 9000 4500 560 560 560
             name: Info
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 9000 4500 560 560 560
             name: Audio Description
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 9000 4500 560 560 560
             name: Subtitles
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 9000 4500 560 560 560
             name: SmartHub
             type: raw
             frequency: 38000
+duty_cycle: 0.33
             data: 9000 4500 560 560 560
         """.trimIndent()
         val profile = FlipperIrFileParser.parse(source, "receiver", "Manhattan", "Receiver", "DVB-T/Manhattan/Remote.ir")
