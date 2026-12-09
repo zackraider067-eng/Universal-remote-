@@ -14,7 +14,8 @@ class NecExtendedEncoderTest {
         assertEquals(4_500, timings[1])
         // Address 0xE708 is transmitted least-significant bit first.
         assertEquals(560, timings[2])
-        assertEquals(1_690, timings[3])
+        assertEquals(560, timings[3])
+        assertEquals(1_690, timings[9])
         assertEquals(560, timings.last())
     }
 }
