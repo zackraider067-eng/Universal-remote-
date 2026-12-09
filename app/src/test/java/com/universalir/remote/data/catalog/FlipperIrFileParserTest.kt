@@ -78,7 +78,7 @@ duty_cycle: 0.33
     fun retainsLongRawFramesWithinAndroidTransmissionLimit() {
         val timings = List(1_500) { "500" }.joinToString(" ")
         val source = """
-            name: long_raw
+            name: Power
             type: raw
             frequency: 38000
             duty_cycle: 0.33
