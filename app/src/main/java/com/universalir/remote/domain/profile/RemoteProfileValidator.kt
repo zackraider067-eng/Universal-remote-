@@ -12,6 +12,13 @@ object RemoteProfileValidator {
         if (profile.displayName.isBlank()) errors += "Display name is required."
         if (profile.source.isBlank()) errors += "Code source/provenance is required."
         if (profile.commands.isEmpty() && profile.extraCommands.isEmpty()) errors += "At least one command is required."
+        if (profile.extraCommands.keys.any { it.isBlank() || it.length > 80 }) {
+            errors += "Custom command labels must contain 1 to 80 characters."
+        }
+        val normalizedExtraLabels = profile.extraCommands.keys.map { it.lowercase() }
+        if (normalizedExtraLabels.distinct().size != normalizedExtraLabels.size) {
+            errors += "Custom command labels must be unique, ignoring letter case."
+        }
 
         (profile.commands.map { it.key.name to it.value } + profile.extraCommands.toList()).forEach { (key, command) ->
             when (command) {
@@ -64,6 +71,8 @@ object RemoteProfileValidator {
                     }
                     if (command.timingsMicros.isEmpty() || command.timingsMicros.any { it <= 0 }) {
                         errors += "$key: raw timings must be non-empty positive durations."
+                    } else if (command.timingsMicros.size > 4_096) {
+                        errors += "$key: raw command contains too many timing values."
                     } else if (command.timingsMicros.sumOf { it.toLong() } >= 2_000_000L) {
                         errors += "$key: raw transmission must be shorter than 2 seconds."
                     }
