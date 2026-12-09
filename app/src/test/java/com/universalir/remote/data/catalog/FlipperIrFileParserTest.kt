@@ -45,7 +45,7 @@ class FlipperIrFileParserTest {
         val power = profile.commands[RemoteKey.POWER] as RemoteCommand.Protocol
         assertEquals(IrProtocol.NEC_EXT, power.protocol)
         assertEquals(0xE708, power.address)
-        assertEquals(0x43, power.command)
+        assertEquals(0xBC43, power.command)
         assertTrue(profile.commands.containsKey(RemoteKey.VOLUME_UP))
         assertTrue(profile.commands.containsKey(RemoteKey.VOLUME_DOWN))
         assertTrue(profile.commands.containsKey(RemoteKey.CHANNEL_UP))
