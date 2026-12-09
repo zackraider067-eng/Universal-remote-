@@ -1,0 +1,50 @@
+name: Build offline IR catalog APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out app
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Download community IR database
+        run: git clone --depth 1 https://github.com/Lucaslhm/Flipper-IRDB.git "$RUNNER_TEMP/Flipper-IRDB"
+
+      - name: Generate offline catalog assets
+        run: |
+          python3 scripts/build_ir_catalog.py \
+            --source "$RUNNER_TEMP/Flipper-IRDB" \
+            --output app/src/main/assets/ir_catalog
+          cp "$RUNNER_TEMP/Flipper-IRDB/LICENSE" \
+            app/src/main/assets/ir_catalog/UPSTREAM_LICENSE.txt
+
+      - name: Build debug APK
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-ir-remote-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
