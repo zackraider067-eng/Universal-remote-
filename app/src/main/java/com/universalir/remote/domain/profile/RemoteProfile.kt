@@ -42,5 +42,7 @@ data class RemoteProfile(
     val commands: Map<RemoteKey, RemoteCommand>,
     val source: String,
     val verified: Boolean = false,
-    val notes: String = ""
+    val notes: String = "",
+    /** Commands whose original database button labels do not map to a standard key. */
+    val extraCommands: Map<String, RemoteCommand> = emptyMap()
 )
