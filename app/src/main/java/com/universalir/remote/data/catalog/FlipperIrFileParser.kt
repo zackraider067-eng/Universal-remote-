@@ -39,17 +39,20 @@ object FlipperIrFileParser {
         if (current.isNotEmpty()) blocks += current
 
         val commands = linkedMapOf<RemoteKey, RemoteCommand>()
+        val extraCommands = linkedMapOf<String, RemoteCommand>()
         blocks.forEach { block ->
-            val key = mapKey(block["name"].orEmpty()) ?: return@forEach
-            if (commands.containsKey(key)) return@forEach
+            val originalLabel = block["name"].orEmpty().trim().take(80).ifBlank { "Unlabelled command" }
+            val key = mapKey(originalLabel)
+            if (key != null && commands.containsKey(key)) return@forEach
             val command = when (block["type"]?.lowercase()) {
                 "raw" -> parseRaw(block)
                 "parsed" -> parseProtocol(block)
                 else -> null
-            }
-            if (command != null) commands[key] = command
+            } ?: return@forEach
+            if (key != null) commands[key] = command
+            else extraCommands[uniqueLabel(originalLabel, extraCommands.keys)] = command
         }
-        if (commands.isEmpty()) return null
+        if (commands.isEmpty() && extraCommands.isEmpty()) return null
 
         val safePath = sourcePath.lowercase()
             .replace(Regex("[^a-z0-9]+"), "_").trim('_').take(60) + "_" + sourcePath.hashCode().toString(16)
@@ -60,10 +63,18 @@ object FlipperIrFileParser {
             modelOrFamily = model,
             displayName = "$brand $model",
             commands = commands,
+            extraCommands = extraCommands,
             source = "Flipper-IRDB (CC0-1.0) · $sourcePath",
             verified = false,
             notes = "Community database candidate. Not tested on the target device. Unsupported commands may be omitted."
         )
+    }
+
+    private fun uniqueLabel(label: String, existing: Set<String>): String {
+        if (existing.none { it.equals(label, ignoreCase = true) }) return label
+        var suffix = 2
+        while (existing.any { it.equals("$label ($suffix)", ignoreCase = true) }) suffix++
+        return "$label ($suffix)"
     }
 
     private fun parseRaw(block: Map<String, String>): RemoteCommand.Raw? {
