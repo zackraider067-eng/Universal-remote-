@@ -27,13 +27,16 @@ def clean(value: str) -> str:
 
 def describe(relative: Path) -> tuple[str, str, str]:
     parts = relative.parts
-    category = parts[0] if len(parts) >= 2 else "Miscellaneous"
-    brand = parts[1] if len(parts) >= 3 else (
-        relative.stem.split("_", 1)[0] if "_" in relative.stem else category
-    )
-    model = relative.stem
-    if len(parts) >= 4:
-        model = " ".join((*parts[2:-1], relative.stem))
+    if parts and parts[0].lower() == "_converted_" and len(parts) >= 4:
+        category, brand = parts[1], parts[2]
+        model_parts = (*parts[3:-1], relative.stem)
+    else:
+        category = parts[0] if len(parts) >= 2 else "Miscellaneous"
+        brand = parts[1] if len(parts) >= 3 else (
+            relative.stem.split("_", 1)[0] if "_" in relative.stem else category
+        )
+        model_parts = (*parts[2:-1], relative.stem) if len(parts) >= 4 else (relative.stem,)
+    model = " ".join(model_parts)
     return clean(category), clean(brand.replace("_", " ")), clean(model.replace("_", " "))
 
 
