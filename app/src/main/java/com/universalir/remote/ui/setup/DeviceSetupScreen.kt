@@ -10,9 +10,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.universalir.remote.domain.model.DeviceCategory
 private val brands=mapOf(
- "tv" to listOf("Samsung","LG","Sony","TCL","Hisense","Toshiba","Philips","Panasonic","Sharp","Other / Generic"),
+ "tv" to listOf("Samsung","LG","Sony","TCL","Hisense","Toshiba","Philips","Panasonic","Sharp","Apex","Other / Generic"),
  "receiver" to listOf("Manhattan","Apex","ICOM","Starsat","Tiger","Geant","Strong","Other / Generic"),
- "ac" to listOf("Gree","Midea","Carrier","Daikin","LG","Samsung","Sharp","Other / Generic"),
+ "ac" to listOf("Gree","Midea","Carrier","Daikin","LG","Samsung","Sharp","Beko","Other / Generic"),
  "audio" to listOf("Sony","Samsung","LG","JBL","Yamaha","Pioneer","Other / Generic"),
  "projector" to listOf("Epson","BenQ","ViewSonic","Optoma","Sony","Other / Generic"),
  "fan" to listOf("Midea","Gree","Generic IR"), "led" to listOf("RGB LED","Generic IR"),
