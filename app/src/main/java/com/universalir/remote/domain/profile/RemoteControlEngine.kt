@@ -6,10 +6,14 @@ import com.universalir.remote.domain.ir.NecExtendedEncoder
 import com.universalir.remote.domain.ir.Samsung32Encoder
 import com.universalir.remote.domain.ir.SonySircEncoder
 import com.universalir.remote.domain.ir.RawIrFrame
+import com.universalir.remote.domain.ir.Rc5Encoder
 import com.universalir.remote.hardware.ir.IRHardwareManager
 import com.universalir.remote.hardware.ir.IRTransmitResult
 
 class RemoteControlEngine(private val hardware: IRHardwareManager) {
+    private var rc5ToggleBit = false
+
+    @Synchronized
     fun send(profile: RemoteProfile, key: RemoteKey): IRTransmitResult {
         val errors = RemoteProfileValidator.validate(profile)
         if (errors.isNotEmpty()) {
@@ -26,6 +30,11 @@ class RemoteControlEngine(private val hardware: IRHardwareManager) {
                 is RemoteCommand.Protocol -> when (command.protocol) {
                     IrProtocol.NEC -> NecEncoder().encode(command.address, command.command)
                     IrProtocol.NEC_EXT -> NecExtendedEncoder().encode(command.address, command.command)
+                    IrProtocol.RC5 -> {
+                        val currentToggle = rc5ToggleBit
+                        rc5ToggleBit = !rc5ToggleBit
+                        Rc5Encoder(currentToggle).encode(command.address, command.command)
+                    }
                     IrProtocol.SAMSUNG32 -> Samsung32Encoder().encode(command.address, command.command)
                     IrProtocol.SONY_SIRC -> SonySircEncoder(command.sonyBitCount).encode(
                         command.address, command.command
