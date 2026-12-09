@@ -106,6 +106,14 @@ object FlipperIrFileParser {
     }
 
     private fun mapKey(label: String): RemoteKey? {
+        // Preserve +/- before punctuation is stripped: Flipper uses labels such as vol+ and ch-.
+        when (label.trim().lowercase()) {
+            "vol+", "volume+" -> return RemoteKey.VOLUME_UP
+            "vol-", "volume-" -> return RemoteKey.VOLUME_DOWN
+            "ch+", "channel+" -> return RemoteKey.CHANNEL_UP
+            "ch-", "channel-" -> return RemoteKey.CHANNEL_DOWN
+            "tv_av", "tv/av", "tv-av" -> return RemoteKey.SOURCE
+        }
         val normalized = label.lowercase().replace(Regex("[^a-z0-9]"), "")
         return when (normalized) {
             "power", "poweron", "off", "on" -> RemoteKey.POWER
@@ -114,6 +122,7 @@ object FlipperIrFileParser {
             "voldown", "voldn", "volminus", "volumedown" -> RemoteKey.VOLUME_DOWN
             "chup", "chnext", "channelup", "next" -> RemoteKey.CHANNEL_UP
             "chdown", "chdn", "chprev", "channeldown", "previous" -> RemoteKey.CHANNEL_DOWN
+            "last", "recall", "prevchannel" -> RemoteKey.CHANNEL_DOWN
             "up", "arrowup" -> RemoteKey.UP
             "down", "arrowdown" -> RemoteKey.DOWN
             "left", "arrowleft" -> RemoteKey.LEFT
@@ -144,6 +153,9 @@ object FlipperIrFileParser {
             "fanspeed", "fan" -> RemoteKey.FAN_SPEED
             "swing" -> RemoteKey.SWING
             "timer", "sleep" -> RemoteKey.TIMER
+            "pip", "pictureinpicture" -> RemoteKey.CUSTOM_1
+            "system", "scanning", "scan" -> RemoteKey.CUSTOM_2
+            "jump", "ninepictures", "9pictures" -> RemoteKey.CUSTOM_3
             else -> null
         }
     }
