@@ -69,7 +69,7 @@ object RemoteProfileCodec {
             }
             require(commands.put(key, command) == null) { "Duplicate remote key: $key" }
         }
-        return RemoteProfile(
+        val profile = RemoteProfile(
             id = values[0],
             categoryId = values[1],
             brand = values[2],
@@ -80,6 +80,11 @@ object RemoteProfileCodec {
             verified = values[6].toBooleanStrict(),
             notes = values[7]
         )
+        val validationErrors = com.universalir.remote.domain.profile.RemoteProfileValidator.validate(profile)
+        require(validationErrors.isEmpty()) {
+            "Decoded profile failed validation: ${validationErrors.joinToString()}"
+        }
+        return profile
     }
 
     private fun String.toHex(): String = toByteArray(Charsets.UTF_8).joinToString("") {
