@@ -152,6 +152,45 @@ duty_cycle: 0.33
         assertTrue(profile.commands.containsKey(RemoteKey.FAN_HIGH))
     }
 
+
+    @Test
+    fun preservesStandardFlipperAirConditionerPresetButtons() {
+        val source = """
+            name: Cool_hi
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9000 4500 560 560 560
+            name: Cool_lo
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9000 4500 560 560 560
+            name: Heat_hi
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9000 4500 560 560 560
+            name: Heat_lo
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9000 4500 560 560 560
+            name: Dh
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9000 4500 560 560 560
+        """.trimIndent()
+
+        val profile = FlipperIrFileParser.parse(source, "ac", "Example", "AC presets", "ACs/Example/AC.ir")
+        assertNotNull(profile)
+        assertEquals(
+            setOf(RemoteKey.COOL_HIGH, RemoteKey.COOL_LOW, RemoteKey.HEAT_HIGH, RemoteKey.HEAT_LOW, RemoteKey.DRY),
+            profile!!.commands.keys
+        )
+    }
+
     @Test
     fun mapsReceiverAndMediaLabelsFromDatabase() {
         val source = """
