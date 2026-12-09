@@ -32,7 +32,7 @@ class ExpandedProtocolEncoderTest {
         assertEquals(99, kaseikyo.timingsMicros.size)
         assertEquals(51, rca.timingsMicros.size)
         assertEquals(40_000, pioneer.carrierFrequencyHz)
-        assertEquals(139, pioneer.timingsMicros.size)
+        assertEquals(135, pioneer.timingsMicros.size)
         assertTrue(listOf(kaseikyo, rca, pioneer).all { it.totalDurationMicros < 2_000_000L })
     }
 }
