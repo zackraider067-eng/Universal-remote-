@@ -148,6 +148,47 @@ class FlipperIrFileParserTest {
     }
 
     @Test
+    fun mapsReceiverAndMediaLabelsFromDatabase() {
+        val source = """
+            name: Guide
+            type: raw
+            frequency: 38000
+            data: 9000 4500 560 560 560
+            name: Info
+            type: raw
+            frequency: 38000
+            data: 9000 4500 560 560 560
+            name: Audio Description
+            type: raw
+            frequency: 38000
+            data: 9000 4500 560 560 560
+            name: Subtitles
+            type: raw
+            frequency: 38000
+            data: 9000 4500 560 560 560
+            name: SmartHub
+            type: raw
+            frequency: 38000
+            data: 9000 4500 560 560 560
+        """.trimIndent()
+        val profile = FlipperIrFileParser.parse(source, "receiver", "Manhattan", "Receiver", "DVB-T/Manhattan/Remote.ir")
+        assertNotNull(profile)
+        assertTrue(profile!!.commands.containsKey(RemoteKey.GUIDE))
+        assertTrue(profile.commands.containsKey(RemoteKey.INFO))
+        assertTrue(profile.commands.containsKey(RemoteKey.AUDIO_DESCRIPTION))
+        assertTrue(profile.commands.containsKey(RemoteKey.SUBTITLE))
+        assertTrue(profile.commands.containsKey(RemoteKey.SMART_HUB))
+    }
+
+    @Test
+    fun mapsConvertedAndTopLevelCategories() {
+        assertEquals("ac", FlipperCatalogCategories.toAppCategory("ACs"))
+        assertEquals("projector", FlipperCatalogCategories.toAppCategory("Video_Projector"))
+        assertEquals("audio", FlipperCatalogCategories.toAppCategory("DVD_Player"))
+        assertEquals("receiver", FlipperCatalogCategories.toAppCategory("DVB-T"))
+    }
+
+    @Test
     fun ignoresUnknownProtocolsAndUnmappedLabels() {
         val source = """
             name: service
