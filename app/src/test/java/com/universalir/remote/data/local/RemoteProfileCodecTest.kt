@@ -30,6 +30,15 @@ class RemoteProfileCodecTest {
         assertEquals(original, RemoteProfileCodec.decode(RemoteProfileCodec.encode(original)))
     }
 
+    @Test fun roundTripsExtendedNecCommands() {
+        val profile = sample().copy(
+            commands = mapOf(
+                RemoteKey.POWER to RemoteCommand.Protocol(IrProtocol.NEC_EXT, 0xE708, 0x43)
+            )
+        )
+        assertEquals(profile, RemoteProfileCodec.decode(RemoteProfileCodec.encode(profile)))
+    }
+
     @Test fun rejectsOversizedProfileFiles() {
         val oversized = "x".repeat(256 * 1024 + 1)
         val result = runCatching { RemoteProfileCodec.decode(oversized) }
