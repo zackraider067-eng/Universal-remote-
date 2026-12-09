@@ -1,24 +1,68 @@
 package com.universalir.remote.navigation
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import com.universalir.remote.domain.model.DeviceCategory
+import com.universalir.remote.domain.model.DeviceCategories
+import com.universalir.remote.domain.profile.RemoteControlEngine
+import com.universalir.remote.domain.profile.RemoteProfile
+import com.universalir.remote.domain.profile.RemoteProfileRepository
 import com.universalir.remote.hardware.ir.IRHardwareManager
 import com.universalir.remote.ui.home.HomeScreen
-import com.universalir.remote.ui.setup.DeviceSetupScreen
+import com.universalir.remote.ui.library.ProfileLibraryScreen
 import com.universalir.remote.ui.remote.RemoteScreen
+import com.universalir.remote.ui.setup.DeviceSetupScreen
+
 private sealed interface Destination {
- data object Home: Destination
- data class Setup(val category:DeviceCategory): Destination
- data class Remote(val category:DeviceCategory,val manufacturer:String): Destination
+    data object Home : Destination
+    data class Setup(val category: DeviceCategory) : Destination
+    data class Library(val category: DeviceCategory, val manufacturer: String) : Destination
+    data class Remote(val profile: RemoteProfile) : Destination
 }
-@Composable fun AppNavigation(irHardwareManager:IRHardwareManager) {
- var destination by remember { mutableStateOf<Destination>(Destination.Home) }
- BackHandler(destination !is Destination.Home) {
-  destination=when(val d=destination){ is Destination.Remote->Destination.Setup(d.category); is Destination.Setup->Destination.Home; Destination.Home->Destination.Home }
- }
- when(val d=destination) {
-  Destination.Home->HomeScreen(irAvailable=irHardwareManager.isIrEmitterAvailable(),onCategorySelected={destination=Destination.Setup(it)})
-  is Destination.Setup->DeviceSetupScreen(d.category,{destination=Destination.Home}) { destination=Destination.Remote(d.category,it) }
-  is Destination.Remote->RemoteScreen(d.category,d.manufacturer,irHardwareManager.isIrEmitterAvailable()){destination=Destination.Setup(d.category)}
- }
+
+@Composable
+fun AppNavigation(
+    irHardwareManager: IRHardwareManager,
+    profileRepository: RemoteProfileRepository,
+    controlEngine: RemoteControlEngine
+) {
+    var destination by remember { mutableStateOf<Destination>(Destination.Home) }
+    BackHandler(destination !is Destination.Home) {
+        destination = when (val current = destination) {
+            is Destination.Remote -> {
+                val category = DeviceCategories.all.firstOrNull { it.id == current.profile.categoryId }
+                if (category != null) Destination.Library(category, current.profile.brand) else Destination.Home
+            }
+            is Destination.Library -> Destination.Setup(current.category)
+            is Destination.Setup -> Destination.Home
+            Destination.Home -> Destination.Home
+        }
+    }
+    when (val current = destination) {
+        Destination.Home -> HomeScreen(
+            irAvailable = irHardwareManager.isIrEmitterAvailable(),
+            onCategorySelected = { destination = Destination.Setup(it) }
+        )
+        is Destination.Setup -> DeviceSetupScreen(
+            category = current.category,
+            onBack = { destination = Destination.Home },
+            onManufacturerSelected = { destination = Destination.Library(current.category, it) }
+        )
+        is Destination.Library -> ProfileLibraryScreen(
+            category = current.category,
+            selectedManufacturer = current.manufacturer,
+            repository = profileRepository,
+            onBack = { destination = Destination.Setup(current.category) },
+            onProfileSelected = { destination = Destination.Remote(it) }
+        )
+        is Destination.Remote -> RemoteScreen(
+            profile = current.profile,
+            irAvailable = irHardwareManager.isIrEmitterAvailable(),
+            controlEngine = controlEngine,
+            onBack = {
+                val category = DeviceCategories.all.firstOrNull { it.id == current.profile.categoryId }
+                destination = if (category != null) Destination.Library(category, current.profile.brand) else Destination.Home
+            }
+        )
+    }
 }
