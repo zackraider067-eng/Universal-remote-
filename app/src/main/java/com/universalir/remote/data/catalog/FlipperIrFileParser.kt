@@ -202,19 +202,27 @@ object FlipperIrFileParser {
 
 /** Maps upstream Flipper category directory names to the app's device categories. */
 object FlipperCatalogCategories {
-    fun toAppCategory(directory: String): String = when (directory.lowercase()) {
-        "acs" -> "ac"
-        "tvs", "monitors", "universal_tv_remotes", "touchscreen_displays" -> "tv"
-        "box", "cable_boxes", "converters", "dvb-t", "tv_tuner", "streaming_devices",
-        "supersonic" -> "receiver"
-        "audio_and_video_receivers", "soundbars", "speakers", "cd_players",
-        "dvd_players", "blu-ray", "minidisc", "laserdisc", "head_units", "car_multimedia",
-        "multimedia", "vcr" -> "audio"
-        "projectors" -> "projector"
-        "fans" -> "fan"
-        "led_lighting" -> "led"
-        "air_purifiers" -> "purifier"
-        "heaters", "fireplaces" -> "heater"
-        else -> "other"
+    fun toAppCategory(directory: String): String {
+        val key = directory.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+        return when {
+            key.contains("purifier") -> "purifier"
+            key == "ac" || key == "acs" || key.contains("air_conditioner") || key.contains("air_conditioning") -> "ac"
+            key.contains("projector") -> "projector"
+            key == "tv" || key == "tvs" || key.contains("television") ||
+                key.contains("monitor") || key.contains("universal_tv") || key.contains("touchscreen_display") -> "tv"
+            key.contains("sat") || key.contains("set_top") || key.contains("cable_box") ||
+                key.contains("converter") || key.contains("dvb") || key.contains("tv_tuner") ||
+                key.contains("streaming_device") || key == "box" -> "receiver"
+            key.contains("fan") -> "fan"
+            key.contains("led") || key.contains("lighting") -> "led"
+            key.contains("heater") || key.contains("fireplace") -> "heater"
+            key.contains("audio_and_video_receiver") || key == "a_v_receiver" ||
+                key.contains("speaker") || key.contains("soundbar") || key.contains("blu_ray") ||
+                key.contains("cd_player") || key.contains("dvd") || key.contains("minidisc") ||
+                key.contains("laserdisc") || key.contains("head_unit") || key.contains("car_multimedia") ||
+                key.contains("audio") || key.contains("pre_amplifier") || key.contains("receiver") ||
+                key == "vcr" || key == "karaoke" -> "audio"
+            else -> "other"
+        }
     }
 }
