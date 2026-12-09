@@ -29,7 +29,7 @@ class SharedPreferencesRemoteProfileRepository(context: Context) : RemoteProfile
                         profile.modelOrFamily.contains(normalizedQuery, ignoreCase = true) ||
                         profile.displayName.contains(normalizedQuery, ignoreCase = true))
             }
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.brand }.thenBy { it.displayName })
+            .sortedWith(compareBy<RemoteProfile> { it.brand.lowercase() }.thenBy { it.displayName.lowercase() })
     }
 
     override fun save(profile: RemoteProfile): List<String> {
