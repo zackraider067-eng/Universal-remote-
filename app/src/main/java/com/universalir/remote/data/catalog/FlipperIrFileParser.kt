@@ -82,19 +82,40 @@ object FlipperIrFileParser {
         val protocol = when (protocolName) {
             "NEC" -> IrProtocol.NEC
             "NECEXT" -> IrProtocol.NEC_EXT
-            "RC5" -> IrProtocol.RC5
+            "NEC42" -> IrProtocol.NEC42
+            "NEC42EXT" -> IrProtocol.NEC42_EXT
+            "RC5", "RC5X" -> IrProtocol.RC5
+            "RC6" -> IrProtocol.RC6
             "SAMSUNG32" -> IrProtocol.SAMSUNG32
-            "SIRC", "SONY12" -> IrProtocol.SONY_SIRC
+            "SIRC", "SIRC15", "SIRC20", "SONY12", "SONY15", "SONY20" -> IrProtocol.SONY_SIRC
+            "KASEIKYO" -> IrProtocol.KASEIKYO
+            "RCA" -> IrProtocol.RCA
+            "PIONEER" -> IrProtocol.PIONEER
             else -> return null
         }
         val addressBytes = parseHexBytes(block["address"] ?: return null) ?: return null
         val commandBytes = parseHexBytes(block["command"] ?: return null) ?: return null
-        val addressBytesNeeded = if (protocol == IrProtocol.NEC_EXT) 2 else 1
-        if (addressBytes.size < addressBytesNeeded || commandBytes.isEmpty()) return null
+        val addressBytesNeeded = when (protocol) {
+            IrProtocol.NEC_EXT -> 2
+            IrProtocol.NEC42, IrProtocol.KASEIKYO -> 4.takeIf { protocol == IrProtocol.KASEIKYO } ?: 2
+            IrProtocol.NEC42_EXT -> 4
+            IrProtocol.SONY_SIRC -> when (protocolName) {
+                "SIRC20", "SONY20" -> 2
+                "SIRC15", "SONY15" -> 1
+                else -> 1
+            }
+            else -> 1
+        }
+        val commandBytesNeeded = when (protocol) {
+            IrProtocol.NEC_EXT, IrProtocol.NEC42_EXT, IrProtocol.KASEIKYO -> 2
+            else -> 1
+        }
+        if (addressBytes.size < addressBytesNeeded || commandBytes.size < commandBytesNeeded) return null
         val address = (0 until addressBytesNeeded).sumOf { addressBytes[it] shl (8 * it) }
-        val command = commandBytes[0]
+        val command = (0 until commandBytesNeeded).sumOf { commandBytes[it] shl (8 * it) }
         val sonyBits = when (protocolName) {
-            "SONY12" -> 12
+            "SIRC15", "SONY15" -> 15
+            "SIRC20", "SONY20" -> 20
             else -> 12
         }
         return RemoteCommand.Protocol(protocol, address, command, sonyBits)
