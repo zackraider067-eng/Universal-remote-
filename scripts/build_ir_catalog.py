@@ -1,11 +1,24 @@
 #!/usr/bin/env python3
-"""Build the compressed offline Flipper-IRDB catalog and its TSV search index."""
+"""Build an offline Flipper-IRDB archive and TSV index.
+
+Only files whose latest Git change is after the repository's stated CC0 cutoff
+are included. This is a conservative provenance filter, not a legal guarantee.
+"""
 from __future__ import annotations
 
 import argparse
 import csv
 from pathlib import Path
+import subprocess
 import zipfile
+
+CC0_CUTOFF = "2319685"
+
+
+def git(source: Path, *args: str) -> str:
+    return subprocess.check_output(
+        ["git", "-C", str(source), *args], text=True, stderr=subprocess.DEVNULL
+    ).strip()
 
 
 def clean(value: str) -> str:
@@ -15,29 +28,47 @@ def clean(value: str) -> str:
 def describe(relative: Path) -> tuple[str, str, str]:
     parts = relative.parts
     category = parts[0] if len(parts) >= 2 else "Miscellaneous"
-    if len(parts) >= 3:
-        brand = parts[1]
-    else:
-        stem = relative.stem
-        brand = stem.split("_", 1)[0] if "_" in stem else category
+    brand = parts[1] if len(parts) >= 3 else (
+        relative.stem.split("_", 1)[0] if "_" in relative.stem else category
+    )
     model = relative.stem
+    if len(parts) >= 4:
+        model = " ".join((*parts[2:-1], relative.stem))
     return clean(category), clean(brand.replace("_", " ")), clean(model.replace("_", " "))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", required=True, type=Path, help="Path to cloned Flipper-IRDB repository")
+    parser.add_argument("--source", required=True, type=Path, help="Full clone of Flipper-IRDB")
     parser.add_argument("--output", required=True, type=Path, help="Destination ir_catalog assets directory")
     args = parser.parse_args()
 
     source = args.source.resolve()
     output = args.output.resolve()
-    if not source.is_dir():
-        raise SystemExit(f"Source directory does not exist: {source}")
+    if not (source / ".git").is_dir():
+        raise SystemExit("Source must be a full Git clone; history is required for the CC0 cutoff filter.")
 
-    files = sorted(path for path in source.rglob("*.ir") if path.is_file())
-    if not files:
-        raise SystemExit("No .ir files found; refusing to generate an empty catalog.")
+    try:
+        cutoff = git(source, "rev-parse", "--verify", f"{CC0_CUTOFF}^{{commit}}")
+        head = git(source, "rev-parse", "HEAD")
+        git(source, "merge-base", "--is-ancestor", cutoff, head)
+    except subprocess.CalledProcessError as error:
+        raise SystemExit("Could not verify upstream CC0 cutoff commit; refusing to bundle unverified files.") from error
+
+    candidates = sorted(path for path in source.rglob("*.ir") if path.is_file() and ".git" not in path.parts)
+    eligible: list[Path] = []
+    excluded = 0
+    for file_path in candidates:
+        relative = file_path.relative_to(source)
+        try:
+            last_change = git(source, "log", "-1", "--format=%H", "--", relative.as_posix())
+            git(source, "merge-base", "--is-ancestor", cutoff, last_change)
+            eligible.append(file_path)
+        except subprocess.CalledProcessError:
+            excluded += 1
+
+    if not eligible:
+        raise SystemExit("No .ir files passed the CC0 provenance filter; refusing to generate an empty catalog.")
 
     output.mkdir(parents=True, exist_ok=True)
     archive_path = output / "catalog.zip"
@@ -45,7 +76,7 @@ def main() -> None:
     rows: list[tuple[str, str, str, str]] = []
 
     with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for file_path in files:
+        for file_path in eligible:
             relative = file_path.relative_to(source)
             archive_name = relative.as_posix()
             category, brand, model = describe(relative)
@@ -57,7 +88,8 @@ def main() -> None:
         writer.writerow(("path", "category_directory", "brand", "model"))
         writer.writerows(rows)
 
-    print(f"Catalog files: {len(rows)}")
+    print(f"Eligible catalog files: {len(rows)}")
+    print(f"Excluded before/without verified CC0 cutoff: {excluded}")
     print(f"Archive: {archive_path} ({archive_path.stat().st_size} bytes)")
     print(f"Index: {index_path} ({index_path.stat().st_size} bytes)")
 
