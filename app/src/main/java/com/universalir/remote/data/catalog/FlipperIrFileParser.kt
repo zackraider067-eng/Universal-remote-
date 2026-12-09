@@ -11,7 +11,7 @@ import com.universalir.remote.domain.ir.IrProtocol
  * transmit limit are deliberately skipped rather than silently altered.
  */
 object FlipperIrFileParser {
-    private const val MAX_RAW_TIMINGS = 1_024
+    private const val MAX_RAW_TIMINGS = 4_096
 
     fun parse(
         content: String,
