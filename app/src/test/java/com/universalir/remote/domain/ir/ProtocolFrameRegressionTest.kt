@@ -71,6 +71,30 @@ class ProtocolFrameRegressionTest {
     }
 
     @Test
+    fun kaseikyoProducesFortyEightBitFrameWithExpectedCarrierAndHeader() {
+        val signal = KaseikyoEncoder().encode(address = 0x123456, command = 0x02AB)
+
+        assertEquals(38_000, signal.carrierFrequencyHz)
+        // 48 bits, each represented by mark + space, plus header and trailing mark.
+        assertEquals(99, signal.timingsMicros.size)
+        assertEquals(3_456, signal.timingsMicros[0])
+        assertEquals(1_728, signal.timingsMicros[1])
+        assertEquals(432, signal.timingsMicros.last())
+        assertTrue(signal.totalDurationMicros < IrSignal.MAX_TRANSMISSION_MICROS)
+    }
+
+    @Test
+    fun rcaProducesTwentyFourBitFrameWithComplementFields() {
+        val signal = RcaEncoder().encode(address = 0x5, command = 0xA6)
+
+        assertEquals(38_000, signal.carrierFrequencyHz)
+        assertEquals(51, signal.timingsMicros.size)
+        assertEquals(4_000, signal.timingsMicros[0])
+        assertEquals(4_000, signal.timingsMicros[1])
+        assertEquals(500, signal.timingsMicros.last())
+    }
+
+    @Test
     fun samsungAndNecUseDifferentHeaderTimings() {
         val samsung = Samsung32Encoder().encode(0x07, 0x02)
         val nec = NecEncoder().encode(0x07, 0x02)
