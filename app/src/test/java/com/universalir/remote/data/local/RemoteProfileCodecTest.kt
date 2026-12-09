@@ -30,6 +30,20 @@ class RemoteProfileCodecTest {
         assertEquals(original, RemoteProfileCodec.decode(RemoteProfileCodec.encode(original)))
     }
 
+    @Test fun rejectsOversizedProfileFiles() {
+        val oversized = "x".repeat(256 * 1024 + 1)
+        val result = runCatching { RemoteProfileCodec.decode(oversized) }
+        assertTrue(result.isFailure)
+    }
+
+    @Test fun rejectsRawCommandsWithTooManyTimingValues() {
+        val profile = sample().copy(
+            commands = mapOf(RemoteKey.POWER to RemoteCommand.Raw(38_000, List(4_097) { 500 }))
+        )
+        val result = runCatching { RemoteProfileCodec.decode(RemoteProfileCodec.encode(profile)) }
+        assertTrue(result.isFailure)
+    }
+
     @Test fun rejectsUnknownFormat() {
         val result = runCatching { RemoteProfileCodec.decode("not-a-profile") }
         assertTrue(result.isFailure)
