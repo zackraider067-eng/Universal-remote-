@@ -165,18 +165,19 @@ object FlipperIrFileParser {
 
 /** Maps upstream Flipper category directory names to the app's device categories. */
 object FlipperCatalogCategories {
-    fun toAppCategory(directory: String): String? = when (directory.lowercase()) {
-        "tvs", "monitors" -> "tv"
+    fun toAppCategory(directory: String): String = when (directory.lowercase()) {
         "acs" -> "ac"
-        "a_v_receiver", "audio_and_video_receivers", "dvd", "soundbars", "speakers", "cd_players", "dvd_players",
-        "blu-ray", "minidisc", "laserdisc", "head_units" -> "audio"
-        "box", "cable_boxes", "converters", "dvb-t", "tv_tuner", "streaming_devices" -> "receiver"
-        "projector", "projectors" -> "projector"
-        "fan", "fans" -> "fan"
+        "tvs", "monitors", "universal_tv_remotes", "touchscreen_displays" -> "tv"
+        "box", "cable_boxes", "converters", "dvb-t", "tv_tuner", "streaming_devices",
+        "supersonic" -> "receiver"
+        "audio_and_video_receivers", "soundbars", "soundbars", "speakers", "cd_players",
+        "dvd_players", "blu-ray", "minidisc", "laserdisc", "head_units", "car_multimedia",
+        "multimedia", "vcr" -> "audio"
+        "projectors" -> "projector"
+        "fans" -> "fan"
         "led_lighting" -> "led"
         "air_purifiers" -> "purifier"
         "heaters", "fireplaces" -> "heater"
-        "camera" -> "other"
         else -> "other"
     }
 }
