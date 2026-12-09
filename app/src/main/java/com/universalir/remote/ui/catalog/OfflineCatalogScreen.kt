@@ -83,7 +83,6 @@ fun OfflineCatalogScreen(
                 query.isBlank() || listOf(it.brand, it.model, it.path)
                     .any { value -> value.contains(query.trim(), ignoreCase = true) }
             }
-            .take(500)
             .toList()
     }
 
@@ -107,7 +106,7 @@ fun OfflineCatalogScreen(
             Spacer(Modifier.height(8.dp))
             Text(
                 if (isLoading) "Loading bundled database…"
-                else "${visibleEntries.size} matching result(s) shown (maximum 500)",
+                else "${visibleEntries.size} matching result(s)",
                 style = MaterialTheme.typography.labelLarge
             )
             status?.let {
