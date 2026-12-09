@@ -11,6 +11,8 @@ import com.universalir.remote.domain.profile.RemoteProfile
  */
 object RemoteProfileCodec {
     private const val HEADER = "UNIVERSAL_IR_PROFILE_V1"
+    private const val MAX_PROFILE_BYTES = 256 * 1024
+    private const val MAX_RAW_TIMINGS = 4_096
 
     fun encode(profile: RemoteProfile): String = buildString {
         appendLine(HEADER)
@@ -39,6 +41,9 @@ object RemoteProfileCodec {
     }.trimEnd()
 
     fun decode(encoded: String): RemoteProfile {
+        require(encoded.toByteArray(Charsets.UTF_8).size <= MAX_PROFILE_BYTES) {
+            "Remote profile file is too large."
+        }
         val lines = encoded.lineSequence().toList()
         require(lines.firstOrNull() == HEADER) { "Unsupported remote profile format." }
         val metadata = lines.getOrNull(1)?.split("|")
@@ -46,7 +51,9 @@ object RemoteProfileCodec {
         require(metadata.size == 9 && metadata[0] == "P") { "Remote profile metadata is invalid." }
         val values = metadata.drop(1).map { it.fromHex() }
         val commands = linkedMapOf<RemoteKey, RemoteCommand>()
-        lines.drop(2).filter { it.isNotBlank() }.forEach { line ->
+        val commandLines = lines.drop(2).filter { it.isNotBlank() }
+        require(commandLines.size <= RemoteKey.values().size) { "Remote profile contains too many commands." }
+        commandLines.forEach { line ->
             val fields = line.split("|")
             require(fields.size >= 5 && fields[0] == "C") { "Invalid command record." }
             val key = RemoteKey.valueOf(fields[1])
@@ -62,6 +69,9 @@ object RemoteProfileCodec {
                 }
                 "R" -> {
                     require(fields.size == 5) { "Invalid raw command record." }
+                    require(fields[4].count { it == ',' } < MAX_RAW_TIMINGS) {
+                        "Raw command contains too many timing values."
+                    }
                     val timings = fields[4].split(",").map { it.toInt() }
                     RemoteCommand.Raw(fields[3].toInt(), timings)
                 }
