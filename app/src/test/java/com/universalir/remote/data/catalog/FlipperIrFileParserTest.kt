@@ -73,6 +73,28 @@ duty_cycle: 0.33
         assertTrue(profile.commands[RemoteKey.POWER] is RemoteCommand.Raw)
     }
 
+
+    @Test
+    fun retainsLongRawFramesWithinAndroidTransmissionLimit() {
+        val timings = List(1_500) { "500" }.joinToString(" ")
+        val source = """
+            name: long_raw
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: $timings
+        """.trimIndent()
+
+        val profile = FlipperIrFileParser.parse(
+            source, "receiver", "Example", "Long raw", "DVB-T/Example/Long.ir"
+        )
+
+        assertNotNull(profile)
+        val raw = profile!!.commands[RemoteKey.POWER] as RemoteCommand.Raw
+        assertEquals(1_500, raw.timingsMicros.size)
+        assertEquals(750_000L, raw.timingsMicros.sumOf { it.toLong() })
+    }
+
     @Test
     fun importsRc5AndFlipperRepeatSuffixLabels() {
         val source = """
