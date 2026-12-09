@@ -11,7 +11,9 @@ class Rc5EncoderTest {
         assertTrue(signal.timingsMicros.isNotEmpty())
         assertTrue(signal.timingsMicros.all { it > 0 })
         assertTrue(signal.totalDurationMicros < 2_000_000L)
-        assertEquals(889, signal.timingsMicros.first())
+        assertEquals(1, signal.timingsMicros.first())
+        assertEquals(889, signal.timingsMicros[1])
+        assertEquals(889, signal.timingsMicros[2])
     }
 
     @Test
