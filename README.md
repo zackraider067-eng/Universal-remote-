@@ -11,7 +11,7 @@ An offline-first native Android application for controlling infrared (IR) device
 
 ## Offline IR catalog
 
-A manually triggered GitHub Actions workflow downloads the public `Lucaslhm/Flipper-IRDB` database (CC0 1.0), creates a compressed `.ir` archive and searchable TSV index, then bundles both into the debug APK. The installed app searches the index offline and extracts a selected profile locally. The catalog is refreshed whenever that workflow is run; it is not committed as a large binary asset.
+A manually triggered GitHub Actions workflow downloads the public `Lucaslhm/Flipper-IRDB` database, filters candidate files using the upstream README's CC0 cutoff commit, creates a compressed `.ir` archive and searchable TSV index, then bundles both into the debug APK. The filter is conservative provenance screening, not a legal guarantee for every file. The installed app searches the index offline and extracts a selected profile locally. The catalog is refreshed whenever that workflow is run; it is not committed as a large binary asset.
 
 The catalog covers TVs, air conditioners, receivers, audio/video equipment, fans, heaters, projectors, lighting, and many additional device categories. Coverage depends on the upstream community database; it is not a guarantee that every model or every unknown remote exists.
 
