@@ -99,6 +99,55 @@ class FlipperIrFileParserTest {
     }
 
     @Test
+    fun parsesNec42ExtendedAndSonyTwentyBitCommands() {
+        val source = """
+            name: power
+            type: parsed
+            protocol: NEC42ext
+            address: 56 34 12 00
+            command: CD AB 00 00
+            name: source
+            type: parsed
+            protocol: SIRC20
+            address: 10 02 00 00
+            command: 2E 00 00 00
+        """.trimIndent()
+        val profile = FlipperIrFileParser.parse(source, "tv", "Example", "Multi", "TVs/Example/Multi.ir")
+        assertNotNull(profile)
+        val nec42 = profile!!.commands[RemoteKey.POWER] as RemoteCommand.Protocol
+        val sony = profile.commands[RemoteKey.SOURCE] as RemoteCommand.Protocol
+        assertEquals(IrProtocol.NEC42_EXT, nec42.protocol)
+        assertEquals(0x123456, nec42.address)
+        assertEquals(0xABCD, nec42.command)
+        assertEquals(IrProtocol.SONY_SIRC, sony.protocol)
+        assertEquals(20, sony.sonyBitCount)
+        assertEquals(0x210, sony.address)
+    }
+
+    @Test
+    fun mapsAirConditionerPresetButtons() {
+        val source = """
+            name: Temp_17
+            type: raw
+            frequency: 38000
+            data: 9000 4500 560 560 560
+            name: Mode_Cool
+            type: raw
+            frequency: 38000
+            data: 9000 4500 560 560 560
+            name: Fan_High
+            type: raw
+            frequency: 38000
+            data: 9000 4500 560 560 560
+        """.trimIndent()
+        val profile = FlipperIrFileParser.parse(source, "ac", "Beko", "AC", "ACs/Beko/Beko.ir")
+        assertNotNull(profile)
+        assertTrue(profile!!.commands.containsKey(RemoteKey.TEMP_17))
+        assertTrue(profile.commands.containsKey(RemoteKey.COOL))
+        assertTrue(profile.commands.containsKey(RemoteKey.FAN_HIGH))
+    }
+
+    @Test
     fun ignoresUnknownProtocolsAndUnmappedLabels() {
         val source = """
             name: service
