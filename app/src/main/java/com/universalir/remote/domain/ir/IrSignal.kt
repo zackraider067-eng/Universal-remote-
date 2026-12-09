@@ -31,9 +31,15 @@ data class IrSignal(
 enum class IrProtocol {
     NEC,
     NEC_EXT,
+    NEC42,
+    NEC42_EXT,
     RC5,
+    RC6,
     SAMSUNG32,
-    SONY_SIRC
+    SONY_SIRC,
+    KASEIKYO,
+    RCA,
+    PIONEER
 }
 
 interface IrProtocolEncoder {
