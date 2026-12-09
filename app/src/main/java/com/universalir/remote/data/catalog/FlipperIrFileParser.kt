@@ -43,13 +43,17 @@ object FlipperIrFileParser {
         blocks.forEach { block ->
             val originalLabel = block["name"].orEmpty().trim().take(80).ifBlank { "Unlabelled command" }
             val key = mapKey(originalLabel)
-            if (key != null && commands.containsKey(key)) return@forEach
+            val duplicateMappedKey = key != null && commands.containsKey(key)
+            // Flipper's *_r records are repeat variants of the same physical key.
+            // Other duplicate aliases (for example Power On and Power Off) are kept
+            // as separately named alternatives instead of being silently discarded.
+            if (duplicateMappedKey && originalLabel.endsWith("_r", ignoreCase = true)) return@forEach
             val command = when (block["type"]?.lowercase()) {
                 "raw" -> parseRaw(block)
                 "parsed" -> parseProtocol(block)
                 else -> null
             } ?: return@forEach
-            if (key != null) commands[key] = command
+            if (key != null && !duplicateMappedKey) commands[key] = command
             else extraCommands[uniqueLabel(originalLabel, extraCommands.keys)] = command
         }
         if (commands.isEmpty() && extraCommands.isEmpty()) return null
