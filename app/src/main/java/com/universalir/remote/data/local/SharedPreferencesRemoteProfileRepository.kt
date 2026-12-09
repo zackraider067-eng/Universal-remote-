@@ -41,8 +41,11 @@ class SharedPreferencesRemoteProfileRepository(context: Context) : RemoteProfile
         return if (saved) emptyList() else listOf("Could not persist the remote profile.")
     }
 
-    override fun remove(id: String): Boolean =
-        preferences.edit().remove(storageKey(id)).commit()
+    override fun remove(id: String): Boolean {
+        val key = storageKey(id)
+        if (!preferences.contains(key)) return false
+        return preferences.edit().remove(key).commit()
+    }
 
     private fun decodeOrNull(value: String): RemoteProfile? =
         runCatching { RemoteProfileCodec.decode(value) }.getOrNull()
