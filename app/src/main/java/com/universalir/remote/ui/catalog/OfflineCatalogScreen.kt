@@ -76,7 +76,7 @@ fun OfflineCatalogScreen(
         entries.asSequence()
             .filter { FlipperCatalogCategories.toAppCategory(it.categoryDirectory) == category.id }
             .filter {
-                selectedManufacturer.equals("Other / Generic", ignoreCase = true) ||
+                selectedManufacturer.contains("generic", ignoreCase = true) ||
                     it.brand.equals(selectedManufacturer, ignoreCase = true)
             }
             .filter {
