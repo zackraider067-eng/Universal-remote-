@@ -41,7 +41,7 @@ fun ProfileLibraryScreen(
                 val encoded = context.contentResolver.openInputStream(uri)
                     ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                     ?: error("Could not open the selected file.")
-                val profile = RemoteProfileCodec.decode(encoded)
+                val profile = RemoteProfileCodec.decode(encoded).copy(verified = false)
                 require(profile.categoryId.equals(category.id, ignoreCase = true)) {
                     "This profile belongs to a different device category."
                 }
@@ -54,7 +54,7 @@ fun ProfileLibraryScreen(
                 profile
             }
             statusMessage = result.fold(
-                onSuccess = { "Imported: ${it.displayName}" },
+                onSuccess = { "Imported as unverified: ${it.displayName}" },
                 onFailure = { "Import failed: ${it.message ?: "Invalid profile file."}" }
             )
             if (result.isSuccess) refreshKey++
@@ -79,11 +79,9 @@ fun ProfileLibraryScreen(
         profilePendingExport = null
     }
 
-    val profiles = remember(category.id, selectedManufacturer, query, refreshKey) {
-        repository.search(category.id, query).filter {
-            selectedManufacturer.equals("Other / Generic", ignoreCase = true) ||
-                it.brand.equals(selectedManufacturer, ignoreCase = true)
-        }
+    val profiles = repository.search(category.id, query).filter {
+        selectedManufacturer.equals("Other / Generic", ignoreCase = true) ||
+            it.brand.equals(selectedManufacturer, ignoreCase = true)
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
