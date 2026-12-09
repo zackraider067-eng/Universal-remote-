@@ -23,6 +23,7 @@ fun ProfileLibraryScreen(
     selectedManufacturer: String,
     repository: RemoteProfileRepository,
     onBack: () -> Unit,
+    onCreateProfile: () -> Unit,
     onProfileSelected: (RemoteProfile) -> Unit
 ) {
     val context = LocalContext.current
@@ -93,14 +94,10 @@ fun ProfileLibraryScreen(
             Text("${selectedManufacturer} · ${category.name}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { importLauncher.launch(arrayOf("text/*", "application/octet-stream")) }) {
+                Button(onClick = onCreateProfile) { Text("Create profile") }
+                OutlinedButton(onClick = { importLauncher.launch(arrayOf("text/*", "application/octet-stream")) }) {
                     Text("Import profile")
                 }
-                OutlinedButton(
-                    onClick = {
-                        statusMessage = "Export a saved profile using its Export button below."
-                    }
-                ) { Text("How to export") }
             }
             statusMessage?.let { message ->
                 Spacer(Modifier.height(8.dp))
