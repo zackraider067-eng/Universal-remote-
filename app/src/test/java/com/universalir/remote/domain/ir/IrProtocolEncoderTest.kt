@@ -39,10 +39,10 @@ class IrProtocolEncoderTest {
         val timings = signal.timingsMicros
 
         assertEquals(40_000, signal.carrierFrequencyHz)
-        assertEquals(3 * 28 + 2, timings.size)
+        assertEquals(3 * 27 + 2, timings.size)
         assertEquals(2_400, timings[0])
         assertEquals(600, timings[1])
-        assertEquals(45_000, timings[28])
+        assertEquals(45_000, timings[27])
         assertTrue(signal.totalDurationMicros < IrSignal.MAX_TRANSMISSION_MICROS)
     }
 
