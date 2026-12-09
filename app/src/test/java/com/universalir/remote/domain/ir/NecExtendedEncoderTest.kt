@@ -5,8 +5,8 @@ import org.junit.Test
 
 class NecExtendedEncoderTest {
     @Test
-    fun encodesSixteenBitAddressAndComplementedCommand() {
-        val signal = NecExtendedEncoder().encode(address = 0xE708, command = 0x43)
+    fun encodesSixteenBitAddressAndSixteenBitCommand() {
+        val signal = NecExtendedEncoder().encode(address = 0xE708, command = 0xBC43)
         val timings = signal.timingsMicros
         assertEquals(38_000, signal.carrierFrequencyHz)
         assertEquals(67, timings.size)
