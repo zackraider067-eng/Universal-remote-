@@ -37,13 +37,60 @@ fun RemoteScreen(
     profile: RemoteProfile,
     irAvailable: Boolean,
     controlEngine: RemoteControlEngine,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onProfileVerified: (RemoteProfile) -> List<String>
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var testPermission by remember(profile.id, profile.verified) { mutableStateOf(profile.verified) }
+    var testCommandSent by remember(profile.id) { mutableStateOf(false) }
+    var showTestDialog by remember { mutableStateOf(false) }
+    var pendingTestKey by remember { mutableStateOf<RemoteKey?>(null) }
     val commands = remember(profile.id, profile.commands) {
         profile.commands.entries.sortedBy { it.key.ordinal }
     }
+
+    fun sendCommand(key: RemoteKey) {
+        if (!irAvailable) {
+            scope.launch { snackbarHostState.showSnackbar("This phone has no IR emitter.") }
+            return
+        }
+        when (val result = controlEngine.send(profile, key)) {
+            IRTransmitResult.Sent -> {
+                if (!profile.verified) testCommandSent = true
+                scope.launch { snackbarHostState.showSnackbar("${key.label()} command transmitted. Check whether the device responded.") }
+            }
+            is IRTransmitResult.Failure -> scope.launch {
+                snackbarHostState.showSnackbar(result.reason)
+            }
+        }
+    }
+
+    if (showTestDialog) {
+        AlertDialog(
+            onDismissRequest = { showTestDialog = false; pendingTestKey = null },
+            title = { Text("Test an unverified code?") },
+            text = {
+                Text(
+                    "This is a community-sourced candidate, not a confirmed match. Keep the target device in line of sight. Sending the code does not mark it verified."
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    testPermission = true
+                    showTestDialog = false
+                    pendingTestKey?.let { sendCommand(it) }
+                    pendingTestKey = null
+                }) { Text("Send test command") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTestDialog = false; pendingTestKey = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background
@@ -57,7 +104,7 @@ fun RemoteScreen(
             Text(profile.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("${profile.brand} · ${profile.modelOrFamily}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                if (profile.verified) "Verified code profile" else "Unverified profile",
+                if (profile.verified) "Verified code profile" else "Unverified database candidate",
                 style = MaterialTheme.typography.labelMedium,
                 color = if (profile.verified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
             )
@@ -67,7 +114,7 @@ fun RemoteScreen(
                     Text(if (irAvailable) "IR emitter available" else "No IR emitter detected", style = MaterialTheme.typography.titleMedium)
                     Text(
                         if (profile.verified) "Only commands stored in this profile are shown."
-                        else "This profile is not marked as verified. Confirm its source before transmitting.",
+                        else "Test a command first. Mark this profile verified only after the target device actually responds.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -87,23 +134,46 @@ fun RemoteScreen(
                     items(commands, key = { it.key.name }) { entry ->
                         OutlinedButton(
                             onClick = {
-                                when {
-                                    !irAvailable -> scope.launch { snackbarHostState.showSnackbar("This phone has no IR emitter.") }
-                                    !profile.verified -> scope.launch { snackbarHostState.showSnackbar("Transmission blocked: this profile is not verified.") }
-                                    else -> when (val result = controlEngine.send(profile, entry.key)) {
-                                        IRTransmitResult.Sent -> scope.launch { snackbarHostState.showSnackbar("${entry.key.label()} command sent.") }
-                                        is IRTransmitResult.Failure -> scope.launch { snackbarHostState.showSnackbar(result.reason) }
-                                    }
+                                if (!profile.verified && !testPermission) {
+                                    pendingTestKey = entry.key
+                                    showTestDialog = true
+                                } else {
+                                    sendCommand(entry.key)
                                 }
                             },
-                            enabled = irAvailable && profile.verified,
+                            enabled = irAvailable,
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(entry.key.label()) }
                     }
                 }
             }
+            if (!profile.verified && testCommandSent) {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text("Did the target device respond?", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Only confirm if you observed the device react to the test command.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = {
+                                val errors = onProfileVerified(profile.copy(verified = true))
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        if (errors.isEmpty()) "Profile marked verified."
+                                        else errors.joinToString()
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("The device responded — mark verified") }
+                    }
+                }
+            }
             Text(
-                "Only saved profile commands can be transmitted. No generic or guessed codes are used.",
+                "Only commands stored in this profile can be transmitted. No guessed codes are used.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 10.dp)
