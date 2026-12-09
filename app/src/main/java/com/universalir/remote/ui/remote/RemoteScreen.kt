@@ -26,8 +26,10 @@ private fun RemoteKey.label(): String = when (this) {
     RemoteKey.TEMP_UP -> "TEMP +"
     RemoteKey.TEMP_DOWN -> "TEMP −"
     RemoteKey.FAN_SPEED -> "FAN"
-    RemoteKey.FAST_FORWARD -> "NEXT"
-    RemoteKey.REWIND -> "PREV"
+    RemoteKey.FAST_FORWARD -> "FAST FORWARD"
+    RemoteKey.REWIND -> "REWIND"
+    RemoteKey.NEXT_TRACK -> "NEXT TRACK"
+    RemoteKey.PREVIOUS_TRACK -> "PREVIOUS TRACK"
     in RemoteKey.DIGIT_0..RemoteKey.DIGIT_9 -> name.removePrefix("DIGIT_")
     else -> name.replace('_', ' ')
 }
