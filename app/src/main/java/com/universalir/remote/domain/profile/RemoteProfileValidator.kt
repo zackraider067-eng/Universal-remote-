@@ -22,11 +22,31 @@ object RemoteProfileValidator {
                     }
                     IrProtocol.NEC_EXT -> {
                         if (command.address !in 0..65535) errors += "$key: extended NEC address must fit in 16 bits."
-                        if (command.command !in 0..255) errors += "$key: command must fit in 8 bits."
+                        if (command.command !in 0..65535) errors += "$key: extended NEC command must fit in 16 bits."
+                    }
+                    IrProtocol.NEC42 -> {
+                        if (command.address !in 0..0x1FFF) errors += "$key: NEC42 address must fit in 13 bits."
+                        if (command.command !in 0..0xFF) errors += "$key: NEC42 command must fit in 8 bits."
+                    }
+                    IrProtocol.NEC42_EXT -> {
+                        if (command.address !in 0..0x3FFFFFF) errors += "$key: NEC42ext address must fit in 26 bits."
+                        if (command.command !in 0..0xFFFF) errors += "$key: NEC42ext command must fit in 16 bits."
                     }
                     IrProtocol.RC5 -> {
                         if (command.address !in 0..31) errors += "$key: RC5 address must fit in 5 bits."
                         if (command.command !in 0..127) errors += "$key: RC5 command must fit in 7 bits."
+                    }
+                    IrProtocol.RC6, IrProtocol.PIONEER -> {
+                        if (command.address !in 0..255) errors += "$key: address must fit in 8 bits."
+                        if (command.command !in 0..255) errors += "$key: command must fit in 8 bits."
+                    }
+                    IrProtocol.KASEIKYO -> {
+                        if (command.address !in 0..0x3FFFFFF) errors += "$key: Kaseikyo address must fit in 26 bits."
+                        if (command.command !in 0..0x3FF) errors += "$key: Kaseikyo command must fit in 10 bits."
+                    }
+                    IrProtocol.RCA -> {
+                        if (command.address !in 0..15) errors += "$key: RCA address must fit in 4 bits."
+                        if (command.command !in 0..255) errors += "$key: RCA command must fit in 8 bits."
                     }
                     IrProtocol.SONY_SIRC -> {
                         val bits = command.sonyBitCount - 7
