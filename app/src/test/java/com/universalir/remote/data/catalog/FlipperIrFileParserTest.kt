@@ -72,6 +72,33 @@ class FlipperIrFileParserTest {
     }
 
     @Test
+    fun importsRc5AndFlipperRepeatSuffixLabels() {
+        val source = """
+            name: power_r
+            type: parsed
+            protocol: RC5
+            address: 00 00 00 00
+            command: 0C 00 00 00
+            name: vol+_r
+            type: parsed
+            protocol: RC5
+            address: 00 00 00 00
+            command: 10 00 00 00
+            name: vol-_r
+            type: parsed
+            protocol: RC5
+            address: 00 00 00 00
+            command: 11 00 00 00
+        """.trimIndent()
+        val profile = FlipperIrFileParser.parse(source, "tv", "Philips", "RC5 TV", "TVs/Philips/RC5.ir")
+        assertNotNull(profile)
+        assertTrue(profile!!.commands[RemoteKey.POWER] is RemoteCommand.Protocol)
+        assertTrue(profile.commands.containsKey(RemoteKey.VOLUME_UP))
+        assertTrue(profile.commands.containsKey(RemoteKey.VOLUME_DOWN))
+        assertEquals(IrProtocol.RC5, (profile.commands[RemoteKey.POWER] as RemoteCommand.Protocol).protocol)
+    }
+
+    @Test
     fun ignoresUnknownProtocolsAndUnmappedLabels() {
         val source = """
             name: service
