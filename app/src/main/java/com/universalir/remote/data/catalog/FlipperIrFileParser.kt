@@ -148,8 +148,8 @@ object FlipperIrFileParser {
             "mute" -> RemoteKey.MUTE
             "volup", "volumeup", "volumeplus" -> RemoteKey.VOLUME_UP
             "voldown", "voldn", "volminus", "volumedown" -> RemoteKey.VOLUME_DOWN
-            "chup", "chnext", "channelup", "next", "10channelsup" -> RemoteKey.CHANNEL_UP
-            "chdown", "chdn", "chprev", "channeldown", "previous", "10channelsdn", "10channelsdown" -> RemoteKey.CHANNEL_DOWN
+            "chup", "chnext", "channelup", "10channelsup" -> RemoteKey.CHANNEL_UP
+            "chdown", "chdn", "chprev", "channeldown", "10channelsdn", "10channelsdown" -> RemoteKey.CHANNEL_DOWN
             "last", "recall", "prevchannel" -> RemoteKey.CHANNEL_DOWN
             "up", "arrowup" -> RemoteKey.UP
             "down", "arrowdown" -> RemoteKey.DOWN
