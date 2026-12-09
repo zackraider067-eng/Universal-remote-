@@ -82,6 +82,11 @@ fun AppNavigation(
             profile = current.profile,
             irAvailable = irHardwareManager.isIrEmitterAvailable(),
             controlEngine = controlEngine,
+            onProfileVerified = { verifiedProfile ->
+                val errors = profileRepository.save(verifiedProfile)
+                if (errors.isEmpty()) destination = Destination.Remote(verifiedProfile)
+                errors
+            },
             onBack = {
                 val category = DeviceCategories.all.firstOrNull { it.id == current.profile.categoryId }
                 destination = if (category != null) Destination.Library(category, current.profile.brand) else Destination.Home
