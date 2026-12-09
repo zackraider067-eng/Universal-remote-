@@ -25,7 +25,7 @@ bundled signal files without an internet connection. The upstream repository is 
 the original license is copied into the APK assets and documented in
 `THIRD_PARTY_NOTICES.md`.
 
-The current parser imports common NEC, NEC extended, Samsung32, Sony SIRC, and raw
+The current parser imports NEC, NEC extended, RC5, Samsung32, Sony SIRC, and raw
 timing records. Unsupported parsed protocols are not silently converted. Long raw
 frames that exceed Android's per-transmission limit are omitted rather than truncated.
 All imported profiles remain unverified until tested on real hardware.
