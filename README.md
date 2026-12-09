@@ -1,43 +1,36 @@
 # Universal IR Remote
 
-An offline-first Android application for controlling infrared (IR) devices through a unified remote interface.
+An offline-first native Android application for controlling infrared (IR) devices through a unified remote interface.
 
 ## Product decisions
-- Android Native: Kotlin + Jetpack Compose.
+- Kotlin + Jetpack Compose.
 - IR-only transport for the first release.
-- Shared remote templates per device category; device-specific command profiles.
-- Local-first operation. Internet is not required to transmit commands.
-- Hardware capability is checked at runtime. Devices without an IR emitter remain able to browse the app but cannot transmit.
+- Device-specific remote profiles; no generic codes are guessed.
+- Local-first operation. The installed app can browse and import its bundled signal catalog without internet.
+- Hardware capability is checked at runtime. Devices without an IR emitter can browse profiles but cannot transmit.
 
-## Current development status
-**Foundation / bootstrap** — project structure, Compose home screen, and initial IR hardware capability layer.
+## Offline IR catalog
 
-No device profile is marked as supported until its commands have been tested on real hardware.
+The Android CI build snapshots the public `Lucaslhm/Flipper-IRDB` database (CC0 1.0) and bundles approximately 9,000 community-contributed `.ir` files into a compressed archive inside the APK. The app searches the index offline and extracts a selected profile locally.
+
+The catalog covers TVs, air conditioners, receivers, audio/video equipment, fans, heaters, projectors, lighting, and many additional device categories. Coverage depends on the upstream community database; it is not a guarantee that every model or every unknown remote exists.
+
+Supported parsed protocol families currently include NEC, NEC extended, NEC42, NEC42 extended, RC5/RC5X, RC6, Samsung32, Sony SIRC (12/15/20-bit), Kaseikyo, RCA, and Pioneer, plus supported raw timing records. Unknown parsed protocols are skipped rather than translated into a different protocol. Raw frames outside Android's supported carrier-frequency or per-transmission duration range are omitted rather than altered.
+
+All imported profiles remain unverified until the user tests them on the target device. See `THIRD_PARTY_NOTICES.md` and the license bundled in the APK assets.
+
+## Important IR limitations
+- Android's `ConsumerIrManager` sends IR patterns; it does not receive signals.
+- Learning a physical remote requires a separate IR receiver accessory.
+- Most devices do not report whether they received a command, so verification requires observing the target device.
+- Air conditioners often require complete state frames rather than isolated button codes.
+- Some phones do not contain an IR emitter; hardware availability is checked at runtime.
 
 ## Build
 Open this repository in Android Studio with Android SDK 36 and JDK 17, then sync Gradle and run the `app` configuration.
 
-## Offline IR catalog
-
-The Android CI build snapshots the `flipperdevices/IRDB` public catalog and bundles its
-`.ir` files into the APK under `assets/ir_catalog`. The app can therefore browse the
-bundled signal files without an internet connection. The upstream repository is MIT-licensed;
-the original license is copied into the APK assets and documented in
-`THIRD_PARTY_NOTICES.md`.
-
-The current parser imports NEC, NEC extended, RC5, Samsung32, Sony SIRC, and raw
-timing records. Unsupported parsed protocols are not silently converted. Long raw
-frames that exceed Android's per-transmission limit are omitted rather than truncated.
-All imported profiles remain unverified until tested on real hardware.
-
-## Important IR limitations
-- Android's `ConsumerIrManager` sends IR patterns; it does not receive signals.
-- Learning an existing physical remote requires a separate IR receiver accessory.
-- Most devices do not report whether they received a command, so setup confirmation is user-driven.
-- Air conditioners often require complete state frames rather than isolated button codes.
-
 ## Architecture
-- `ui/`: Compose screens and reusable components.
-- `hardware/ir/`: Android IR capability detection and transmission boundary.
-- `domain/`: device categories and shared models.
-- Future layers: Room persistence, code catalog, setup wizard, protocol encoders, and device profiles.
+- `ui/`: Compose screens.
+- `hardware/ir/`: Android IR capability detection and transmission.
+- `domain/`: device categories, profiles, protocol encoders, and validation.
+- `data/catalog/`: offline catalog import and parsing.
