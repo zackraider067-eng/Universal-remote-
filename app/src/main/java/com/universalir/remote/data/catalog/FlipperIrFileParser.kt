@@ -1,0 +1,167 @@
+package com.universalir.remote.data.catalog
+
+import com.universalir.remote.domain.profile.RemoteCommand
+import com.universalir.remote.domain.profile.RemoteKey
+import com.universalir.remote.domain.profile.RemoteProfile
+import com.universalir.remote.domain.ir.IrProtocol
+
+/**
+ * Imports Flipper IR signal files into the app's neutral profile model.
+ * Unsupported parsed protocols and raw frames that exceed Android's 2-second
+ * transmit limit are deliberately skipped rather than silently altered.
+ */
+object FlipperIrFileParser {
+    private const val MAX_RAW_TIMINGS = 4_096
+
+    fun parse(
+        content: String,
+        categoryId: String,
+        brand: String,
+        model: String,
+        sourcePath: String
+    ): RemoteProfile? {
+        require(categoryId.isNotBlank() && brand.isNotBlank() && model.isNotBlank())
+        val blocks = mutableListOf<Map<String, String>>()
+        var current = linkedMapOf<String, String>()
+        content.lineSequence().forEach { rawLine ->
+            val line = rawLine.trim()
+            val separator = line.indexOf(':')
+            if (separator <= 0) return@forEach
+            val key = line.substring(0, separator).trim().lowercase()
+            val value = line.substring(separator + 1).trim()
+            if (key == "name") {
+                if (current.isNotEmpty()) blocks += current
+                current = linkedMapOf("name" to value)
+            } else if (current.isNotEmpty()) {
+                current[key] = value
+            }
+        }
+        if (current.isNotEmpty()) blocks += current
+
+        val commands = linkedMapOf<RemoteKey, RemoteCommand>()
+        blocks.forEach { block ->
+            val key = mapKey(block["name"].orEmpty()) ?: return@forEach
+            if (commands.containsKey(key)) return@forEach
+            val command = when (block["type"]?.lowercase()) {
+                "raw" -> parseRaw(block)
+                "parsed" -> parseProtocol(block)
+                else -> null
+            }
+            if (command != null) commands[key] = command
+        }
+        if (commands.isEmpty()) return null
+
+        val safePath = sourcePath.lowercase()
+            .replace(Regex("[^a-z0-9]+"), "_").trim('_').take(72)
+        return RemoteProfile(
+            id = "flipper_$safePath",
+            categoryId = categoryId,
+            brand = brand,
+            modelOrFamily = model,
+            displayName = "$brand $model",
+            commands = commands,
+            source = "FlipperDevices/IRDB (MIT) · $sourcePath",
+            verified = false,
+            notes = "Community database candidate. Not tested on the target device. Unsupported commands may be omitted."
+        )
+    }
+
+    private fun parseRaw(block: Map<String, String>): RemoteCommand.Raw? {
+        val frequency = block["frequency"]?.toIntOrNull() ?: return null
+        val timings = block["data"]?.trim()?.split(Regex("\\s+"))
+            ?.mapNotNull { it.toIntOrNull() } ?: return null
+        if (frequency !in 20_000..60_000 || timings.isEmpty() ||
+            timings.size > MAX_RAW_TIMINGS || timings.any { it <= 0 } ||
+            timings.sumOf { it.toLong() } >= 2_000_000L
+        ) return null
+        return RemoteCommand.Raw(frequency, timings)
+    }
+
+    private fun parseProtocol(block: Map<String, String>): RemoteCommand.Protocol? {
+        val protocolName = block["protocol"]?.uppercase() ?: return null
+        val protocol = when (protocolName) {
+            "NEC" -> IrProtocol.NEC
+            "NECEXT" -> IrProtocol.NEC_EXT
+            "SAMSUNG32" -> IrProtocol.SAMSUNG32
+            "SIRC", "SONY12" -> IrProtocol.SONY_SIRC
+            else -> return null
+        }
+        val addressBytes = parseHexBytes(block["address"] ?: return null) ?: return null
+        val commandBytes = parseHexBytes(block["command"] ?: return null) ?: return null
+        val addressBytesNeeded = if (protocol == IrProtocol.NEC_EXT) 2 else 1
+        if (addressBytes.size < addressBytesNeeded || commandBytes.isEmpty()) return null
+        val address = (0 until addressBytesNeeded).sumOf { addressBytes[it] shl (8 * it) }
+        val command = commandBytes[0]
+        val sonyBits = when (protocolName) {
+            "SONY12" -> 12
+            else -> 12
+        }
+        return RemoteCommand.Protocol(protocol, address, command, sonyBits)
+    }
+
+    private fun parseHexBytes(value: String): List<Int>? {
+        val parts = value.trim().split(Regex("\\s+"))
+        if (parts.isEmpty()) return null
+        return parts.map { it.toIntOrNull(16)?.takeIf { byte -> byte in 0..255 } ?: return null }
+    }
+
+    private fun mapKey(label: String): RemoteKey? {
+        val normalized = label.lowercase().replace(Regex("[^a-z0-9]"), "")
+        return when (normalized) {
+            "power", "poweron", "off", "on" -> RemoteKey.POWER
+            "mute" -> RemoteKey.MUTE
+            "volup", "volumeup", "volumeplus" -> RemoteKey.VOLUME_UP
+            "voldown", "voldn", "volminus", "volumedown" -> RemoteKey.VOLUME_DOWN
+            "chup", "chnext", "channelup", "next" -> RemoteKey.CHANNEL_UP
+            "chdown", "chdn", "chprev", "channeldown", "previous" -> RemoteKey.CHANNEL_DOWN
+            "up", "arrowup" -> RemoteKey.UP
+            "down", "arrowdown" -> RemoteKey.DOWN
+            "left", "arrowleft" -> RemoteKey.LEFT
+            "right", "arrowright" -> RemoteKey.RIGHT
+            "ok", "enter", "select" -> RemoteKey.OK
+            "back", "return", "exit" -> RemoteKey.BACK
+            "menu", "settings" -> RemoteKey.MENU
+            "home" -> RemoteKey.HOME
+            "source", "input", "tvav" -> RemoteKey.SOURCE
+            "play" -> RemoteKey.PLAY
+            "pause" -> RemoteKey.PAUSE
+            "stop" -> RemoteKey.STOP
+            "rewind", "reverse" -> RemoteKey.REWIND
+            "fastforward", "forward" -> RemoteKey.FAST_FORWARD
+            "0" -> RemoteKey.DIGIT_0
+            "1" -> RemoteKey.DIGIT_1
+            "2" -> RemoteKey.DIGIT_2
+            "3" -> RemoteKey.DIGIT_3
+            "4" -> RemoteKey.DIGIT_4
+            "5" -> RemoteKey.DIGIT_5
+            "6" -> RemoteKey.DIGIT_6
+            "7" -> RemoteKey.DIGIT_7
+            "8" -> RemoteKey.DIGIT_8
+            "9" -> RemoteKey.DIGIT_9
+            "tempup", "temperatureup" -> RemoteKey.TEMP_UP
+            "tempdown", "temperaturedown" -> RemoteKey.TEMP_DOWN
+            "mode" -> RemoteKey.MODE
+            "fanspeed", "fan" -> RemoteKey.FAN_SPEED
+            "swing" -> RemoteKey.SWING
+            "timer", "sleep" -> RemoteKey.TIMER
+            else -> null
+        }
+    }
+}
+
+/** Maps upstream Flipper category directory names to the app's device categories. */
+object FlipperCatalogCategories {
+    fun toAppCategory(directory: String): String? = when (directory.lowercase()) {
+        "tvs", "monitors" -> "tv"
+        "acs" -> "ac"
+        "audio_and_video_receivers", "soundbars", "speakers", "cd_players", "dvd_players",
+        "blu-ray", "minidisc", "laserdisc", "head_units" -> "audio"
+        "cable_boxes", "converters", "dvb-t", "tv_tuner", "streaming_devices" -> "receiver"
+        "projectors" -> "projector"
+        "fans" -> "fan"
+        "led_lighting" -> "led"
+        "air_purifiers" -> "purifier"
+        "heaters", "fireplaces" -> "heater"
+        else -> "other"
+    }
+}
