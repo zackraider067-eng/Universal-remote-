@@ -256,6 +256,40 @@ duty_cycle: 0.33
         assertEquals("receiver", FlipperCatalogCategories.toAppCategory("DVB-T"))
     }
 
+
+    @Test
+    fun preservesUnmappedButtonNamesAsCustomCommands() {
+        val source = """
+            name: HDMI 2
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9000 4500 560 560 560
+            name: My Special Key
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9100 4500 560 560 560
+            name: My Special Key
+            type: raw
+            frequency: 38000
+            duty_cycle: 0.33
+            data: 9200 4500 560 560 560
+        """.trimIndent()
+
+        val profile = FlipperIrFileParser.parse(
+            source, "receiver", "Example", "Custom receiver", "DVB-T/Example/Custom.ir"
+        )
+
+        assertNotNull(profile)
+        assertEquals(
+            listOf("HDMI 2", "My Special Key", "My Special Key (2)"),
+            profile!!.extraCommands.keys.toList()
+        )
+        assertEquals(3, profile.extraCommands.size)
+        assertTrue(profile.commands.isEmpty())
+    }
+
     @Test
     fun ignoresUnknownProtocolsAndUnmappedLabels() {
         val source = """
