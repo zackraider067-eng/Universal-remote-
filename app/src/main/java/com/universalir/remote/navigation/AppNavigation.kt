@@ -14,9 +14,11 @@ import com.universalir.remote.ui.library.ProfileLibraryScreen
 import com.universalir.remote.ui.catalog.OfflineCatalogScreen
 import com.universalir.remote.ui.remote.RemoteScreen
 import com.universalir.remote.ui.setup.DeviceSetupScreen
+import com.universalir.remote.ui.settings.SettingsScreen
 
 private sealed interface Destination {
     data object Home : Destination
+    data object Settings : Destination
     data class Setup(val category: DeviceCategory) : Destination
     data class Library(val category: DeviceCategory, val manufacturer: String) : Destination
     data class Catalog(val category: DeviceCategory, val manufacturer: String) : Destination
@@ -41,13 +43,19 @@ fun AppNavigation(
             is Destination.Library -> Destination.Setup(current.category)
             is Destination.Editor -> Destination.Library(current.category, current.manufacturer)
             is Destination.Setup -> Destination.Home
+            Destination.Settings -> Destination.Home
             Destination.Home -> Destination.Home
         }
     }
     when (val current = destination) {
         Destination.Home -> HomeScreen(
             irAvailable = irHardwareManager.isIrEmitterAvailable(),
-            onCategorySelected = { destination = Destination.Setup(it) }
+            onCategorySelected = { destination = Destination.Setup(it) },
+            onSettingsClick = { destination = Destination.Settings }
+        )
+        Destination.Settings -> SettingsScreen(
+            irHardwareManager = irHardwareManager,
+            onBack = { destination = Destination.Home }
         )
         is Destination.Setup -> DeviceSetupScreen(
             category = current.category,
