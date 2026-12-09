@@ -33,9 +33,23 @@ with index.open("w", encoding="utf-8", newline="\n") as output, \
         parts = relative.split("/")
         if len(parts) < 2:
             continue
-        category = parts[0]
-        brand = parts[1] if len(parts) > 2 else "Generic"
-        model = item.stem
+        if parts[0] == "_Converted_" and len(parts) >= 5:
+            if parts[1] == "CSV" and len(parts) >= 6:
+                category = parts[4]
+                brand = parts[3]
+                model = f"{parts[4]}_{item.stem}"
+            elif parts[1] == "Pronto":
+                category = "other"
+                brand = parts[3]
+                model = item.stem
+            else:
+                category = "other"
+                brand = parts[1]
+                model = item.stem
+        else:
+            category = parts[0]
+            brand = parts[1] if len(parts) > 2 else "Generic"
+            model = item.stem
         archive.write(item, arcname=relative)
         output.write(f"{relative}\t{category}\t{brand}\t{model}\n")
         categories.add(category)
