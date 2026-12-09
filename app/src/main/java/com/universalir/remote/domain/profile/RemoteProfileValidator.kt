@@ -11,9 +11,9 @@ object RemoteProfileValidator {
         if (profile.modelOrFamily.isBlank()) errors += "Model or model family is required."
         if (profile.displayName.isBlank()) errors += "Display name is required."
         if (profile.source.isBlank()) errors += "Code source/provenance is required."
-        if (profile.commands.isEmpty()) errors += "At least one command is required."
+        if (profile.commands.isEmpty() && profile.extraCommands.isEmpty()) errors += "At least one command is required."
 
-        profile.commands.forEach { (key, command) ->
+        (profile.commands.map { it.key.name to it.value } + profile.extraCommands.toList()).forEach { (key, command) ->
             when (command) {
                 is RemoteCommand.Protocol -> when (command.protocol) {
                     IrProtocol.NEC, IrProtocol.SAMSUNG32 -> {
